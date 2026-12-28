@@ -2308,7 +2308,7 @@
         if (currentFilter === "event") return ev.type === "event" && !isPastDate && ev.status !== "done";
         if (currentFilter === "monday") return ev.cat === "monday" && !isPastDate && ev.status !== "done";
         if (currentFilter === "regular") return ev.cat === "regular" && !isPastDate && ev.status !== "done";
-        if (currentFilter === "past") return ev.status === "done" || ev.status === "cancelled" || isPastDate;
+        if (currentFilter === "past") { var d = parseDate(ev.date); return (ev.status === "done" || ev.status === "cancelled" || isPastDate) && d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth(); }
         return true;
       }
 
