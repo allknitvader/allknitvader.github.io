@@ -2953,7 +2953,8 @@
             }
             var kind = item.kind || group.kind;
             if (!matches.length) {
-              entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
+              var hadDated = EVENTS.some(function (ev) { return ev.title.replace(/\s+/g, "") === item.name.replace(/\s+/g, ""); });
+              if (!hadDated) entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
               return;
             }
             matches.forEach(function (ev) {
