@@ -1110,6 +1110,10 @@
       .review-card { display: block; text-decoration: none; color: inherit; background: var(--panel, #fff); border: 1px solid var(--line, #e5e0da); border-radius: 12px; padding: 12px 14px; }
       .review-title { display: block; font-weight: 600; line-height: 1.4; }
       .review-meta { display: block; font-size: 0.85rem; color: var(--ink-soft); margin-top: 3px; }
+
+      .reviews-fab { position: fixed; right: 14px; bottom: 14px; z-index: 50; text-decoration: none; color: #fff; background: var(--accent, #8a4b6b); border-radius: 999px; padding: 8px 13px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+      html { scroll-behavior: smooth; }
+      #reviews-title { scroll-margin-top: 16px; }
       footer { text-align: center; margin-top: 46px; color: var(--ink-soft); }
 
 
@@ -3412,5 +3416,6 @@
       scheduleDailyRefresh();
       render();
     </script>
+      <a class="reviews-fab" href="#reviews-title">후기 모아보기</a>
   </body>
 </html>
