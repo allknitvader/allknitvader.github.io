@@ -3029,7 +3029,7 @@
         renderCatalog("crochet-oneday-grid", CROCHET_CATALOG, 2);
         renderCatalog("regular-grid", REGULAR_CATALOG, 1);
         /* 12월 뜨개모임 동그라미 색은 레뜨고 모임을 뺀 뒤에도 그대로 유지합니다. */
-        renderCatalog("meetup-grid", MEETUP_CATALOG, 4);
+        renderCatalog("meetup-grid", MEETUP_CATALOG.filter(function (item) { return catalogUpcomingEvent(item.name); }), 4);
         renderCatalog("monday-grid", mondayCatalog(), 0);
         /* 월요공방 배지 숫자는 실제로 걸러져 보이는 다가오는 월요공방 일정 수와 맞춥니다. */
         var mondayCount = document.getElementById("monday-filter-count");
