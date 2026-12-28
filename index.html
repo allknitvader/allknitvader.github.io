@@ -2138,6 +2138,16 @@
       /* 일정 구분: type "lecture"(니팅클래스) / "event"(행사). 대관 일정도 행사에 포함합니다.
          EVENTS에 type: "event" 항목을 추가하면 목록·캘린더·행사 필터와 행사 개수에 함께 표시됩니다. */
       EVENTS.forEach(function (ev) { if (!ev.type) ev.type = "lecture"; });
+      /* 날짜가 지난 일정은 자동으로 종료 처리합니다. */
+      (function () {
+        var now = new Date();
+        var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        EVENTS.forEach(function (ev) {
+          if (ev.date && ev.date < today && ev.status !== "cancelled") {
+            ev.status = "done"; ev.statusLabel = "종료";
+          }
+        });
+      })();
 
       /* Calendar shows every session of both regular courses (and the holidays), not just opening day. */
       var CAL_EVENTS = EVENTS.filter(function (ev) { return ev.cat !== "regular"; }).slice();
