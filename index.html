@@ -2143,6 +2143,7 @@
         var now = new Date();
         var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
         EVENTS.forEach(function (ev) {
+          if (ev.statusLabel === "정원마감" && ev.status === "open") ev.status = "closed";
           if (ev.date && ev.date < today && ev.status !== "cancelled") {
             ev.status = "done"; ev.statusLabel = "종료";
           }
