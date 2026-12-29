@@ -665,6 +665,7 @@
       .badge.rental { background: var(--badge-rental-bg); color: var(--badge-rental-ink); }
       /* 날짜는 정해졌지만 아직 모집을 열지 않은 ‘예정’ 배지 */
       .badge.planned { background: var(--badge-rental-bg); color: var(--badge-rental-ink); }
+      .catalog-item.is-cancelled { opacity: .55; }
       .badge.done, .badge.cancelled, .badge.holiday { background: var(--badge-done-bg); color: var(--badge-done-ink); }
       /* 날짜가 정해지지 않은 ‘준비 중’ 수업 배지 */
       .badge.preparing { background: var(--badge-closed-bg); color: var(--badge-closed-ink); }
@@ -1333,7 +1334,7 @@
                자바스크립트가 켜지면 아래 일정 목록까지 함께 맞춰 줍니다. -->
           <div class="catalog-filters" role="radiogroup" aria-label="아이콘 필터">
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-all" value="all" checked /><label class="catalog-filter-btn" for="catalog-filter-all">전체<span class="filter-count">19</span></label></span>
-            <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-knit-oneday" value="knit-oneday" /><label class="catalog-filter-btn" for="catalog-filter-knit-oneday">대바늘 원데이<span class="filter-count">8</span></label></span>
+            <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-knit-oneday" value="knit-oneday" /><label class="catalog-filter-btn" for="catalog-filter-knit-oneday">대바늘 원데이<span class="filter-count">9</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-crochet-oneday" value="crochet-oneday" /><label class="catalog-filter-btn" for="catalog-filter-crochet-oneday">코바늘 원데이<span class="filter-count">6</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-regular" value="regular" /><label class="catalog-filter-btn" for="catalog-filter-regular">정규과정<span class="filter-count">2</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-meetup" value="meetup" /><label class="catalog-filter-btn" for="catalog-filter-meetup">뜨개모임<span class="filter-count">2</span></label></span>
@@ -2773,7 +2774,7 @@
         var key = name.replace(/\s+/g, "");
         return EVENTS.filter(function (ev) {
           return ev.title.replace(/\s+/g, "") === key
-            && ev.status !== "done" && ev.status !== "cancelled"
+            && ev.status !== "done"
             && parseDate(ev.date) >= today;
         }).sort(function (a, b) {
           return (a.date + a.start) < (b.date + b.start) ? -1 : 1;
