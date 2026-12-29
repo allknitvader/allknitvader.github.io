@@ -2869,7 +2869,7 @@
           var d = parseDate(ev.date);
           metaFirstLine = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()];
         }
-        return '<button class="catalog-item' + toneClass + (selected ? " is-selected" : "") + '" type="button"'
+        return '<button class="catalog-item' + toneClass + (selected ? " is-selected" : "") + (ev.status === "cancelled" ? " is-cancelled" : "") + '" type="button"'
           + attrs
           + ' data-oneday-key="' + esc(ev.date + "|" + ev.title) + '"'
           + ' aria-label="' + esc(label + ", " + fmtDateLong(ev.date) + ", " + effectiveStatusLabel(ev) + ". 이 클래스 일정만 보기") + '">'
