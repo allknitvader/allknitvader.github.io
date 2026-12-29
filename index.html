@@ -1312,7 +1312,15 @@
         .hero, .event, .course-card, .panel, .calendar-card { box-shadow: none; }
       }
     </style>
-  </head>
+  <script>
+      /* 기준 날짜는 한국 시간(Asia/Seoul)으로 고정합니다. */
+      window.__kstNow = function () {
+        var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(new Date());
+        var o = {}; parts.forEach(function (x) { o[x.type] = +x.value; });
+        return new Date(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second);
+      };
+    </script>
+</head>
   <body>
     <main class="wrap">
       <header class="hero">
@@ -1549,7 +1557,7 @@
           function autoDdayLabel(dateText) {
             var parts = dateText.split("-");
             var target = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-            var now = new Date();
+            var now = window.__kstNow();
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             var diff = Math.round((target - today) / 86400000);
             if (diff === 0) return "오늘";
@@ -1623,7 +1631,7 @@
         /* 기준일과 다음 일정 디데이도 고정하지 않고 여는 날 날짜로 채웁니다.
            본 스크립트의 updateBaselineDate·updateNextClass가 같은 값으로 다시 맞춥니다. */
         (function () {
-          var now = new Date();
+          var now = window.__kstNow();
           var baseline = document.getElementById("baseline-date");
           if (baseline) {
             baseline.textContent = now.getFullYear() + "년 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일";
@@ -1849,11 +1857,11 @@
       /* 기준 날짜는 고정하지 않고, 페이지를 여는 날의 오늘 날짜로 매일 자동 표시합니다. */
       var displayedBaselineKey = "";
       function baselineDateText() {
-        var now = new Date();
+        var now = window.__kstNow();
         return now.getFullYear() + "년 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일";
       }
       function updateBaselineDate() {
-        var now = new Date();
+        var now = window.__kstNow();
         displayedBaselineKey = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
         var text = baselineDateText();
         var hero = document.getElementById("baseline-date");
@@ -1871,7 +1879,7 @@
       function isApplyClosed(ev) {
         if (ev.dateless || ev.noDeadline) return false;
         if (ev.status !== "open" && ev.status !== "recruit") return false;
-        var now = new Date();
+        var now = window.__kstNow();
         var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         return today > applyDeadline(ev);
       }
@@ -1978,7 +1986,7 @@
             : "신청마감: " + deadlineText(ev));
         }
         if (ev.baselineNote && !isApplyClosed(ev)) {
-          var now = new Date();
+          var now = window.__kstNow();
           note += (note ? " " : "")
             + "잔여석은 오늘인 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일 기준입니다.";
         }
@@ -2140,7 +2148,7 @@
       EVENTS.forEach(function (ev) { if (!ev.type) ev.type = "lecture"; });
       /* 날짜가 지난 일정은 자동으로 종료 처리합니다. */
       (function () {
-        var now = new Date();
+        var now = window.__kstNow();
         var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
         EVENTS.forEach(function (ev) {
           if (ev.statusLabel === "정원마감" && ev.status === "open") ev.status = "closed";
@@ -2216,14 +2224,14 @@
       var CAL_MIN = { y: 2026, m: 10 }; /* 2026년 11월 */
       var CAL_MAX = { y: 2027, m: 1 };  /* 2027년 2월 */
       var calCursor = (function () {
-        var now = new Date();
+        var now = window.__kstNow();
         var cur = { y: now.getFullYear(), m: now.getMonth() };
         if (cur.y * 12 + cur.m < CAL_MIN.y * 12 + CAL_MIN.m) return { y: CAL_MIN.y, m: CAL_MIN.m };
         if (cur.y * 12 + cur.m > CAL_MAX.y * 12 + CAL_MAX.m) return { y: CAL_MAX.y, m: CAL_MAX.m };
         return cur;
       })();
       var selectedDate = (function () {
-        var now = new Date();
+        var now = window.__kstNow();
         var key = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
         if (key >= "2026-11-01" && key <= "2027-02-28") return key;
         return key < "2026-11-01" ? "2026-11-23" : "2027-02-28";
@@ -2254,7 +2262,7 @@
         return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일";
       }
       function ddayLabel(s) {
-        var today = new Date();
+        var today = window.__kstNow();
         today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         var diff = Math.round((parseDate(s) - today) / 86400000);
         if (diff === 0) return "오늘";
@@ -2298,7 +2306,7 @@
           if (currentFilter === "open") return !!ev.onRequest;
           return false;
         }
-        var today = new Date();
+        var today = window.__kstNow();
         today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         var isPastDate = parseDate(ev.date) < today;
         if (currentFilter === "upcoming") return !isPastDate && ev.status !== "done";
@@ -2317,7 +2325,7 @@
          목록의 기본 ‘다가오는 일정’ 필터가 캘린더에서 지난 수업을 숨기지 않게 하고,
          다른 필터(신청 가능 등)와 검색은 캘린더에도 그대로 적용합니다. */
       function isEndedEvent(ev) {
-        var today = new Date();
+        var today = window.__kstNow();
         today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         return ev.status === "done" || ev.status === "cancelled" || parseDate(ev.date) < today;
       }
@@ -2762,7 +2770,7 @@
           + '<span class="catalog-circle">' + catalogIcon(found.icon) + "</span></span>";
       }
       function catalogUpcomingMatches(name) {
-        var today = new Date();
+        var today = window.__kstNow();
         today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         var key = name.replace(/\s+/g, "");
         return EVENTS.filter(function (ev) {
@@ -2886,7 +2894,7 @@
       /* 다가오는 월요공방 일정입니다. 목록필터의 ‘월요공방’과 같은 기준으로 셉니다.
          아이콘 필터 배지 숫자는 이 일정 수와 같게 맞춥니다. */
       function upcomingMondayEvents() {
-        var today = new Date();
+        var today = window.__kstNow();
         today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         return EVENTS.filter(function (ev) {
           return ev.cat === "monday" && ev.status !== "done" && parseDate(ev.date) >= today;
@@ -3231,7 +3239,7 @@
 
         var firstDow = new Date(y, m, 1).getDay();
         var daysInMonth = new Date(y, m + 1, 0).getDate();
-        var todayKey = dateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+        var todayKey = dateKey(window.__kstNow().getFullYear(), window.__kstNow().getMonth(), window.__kstNow().getDate());
         var html = "";
         for (var b = 0; b < firstDow; b++) html += '<div class="cal-cell is-blank"></div>';
         for (var d = 1; d <= daysInMonth; d++) {
@@ -3270,7 +3278,7 @@
       calPrev.addEventListener("click", function () { moveMonth(-1); });
       calNext.addEventListener("click", function () { moveMonth(1); });
       document.getElementById("cal-today").addEventListener("click", function () {
-        var now = new Date();
+        var now = window.__kstNow();
         var cur = { y: now.getFullYear(), m: now.getMonth() };
         if (cur.y * 12 + cur.m < CAL_MIN.y * 12 + CAL_MIN.m) cur = { y: CAL_MIN.y, m: CAL_MIN.m };
         if (cur.y * 12 + cur.m > CAL_MAX.y * 12 + CAL_MAX.m) cur = { y: CAL_MAX.y, m: CAL_MAX.m };
@@ -3330,7 +3338,7 @@
       renderSessions("crochet-sessions", CROCHET_SESSIONS, "2월 6일 토", "설 연휴");
       /* Next class fact */
       function updateNextClass() {
-        var now = new Date();
+        var now = window.__kstNow();
         var candidates = EVENTS.filter(function (ev) {
           if (ev.status === "done" || ev.status === "cancelled" || ev.status === "rental") return false;
           var end = parseDate(ev.date);
@@ -3388,7 +3396,7 @@
 
       /* 페이지를 열어 둔 채 날짜가 바뀌어도 기준 날짜와 오늘 표시가 따라 바뀌게 합니다. */
       function refreshForToday(previousTodayKey) {
-        var now = new Date();
+        var now = window.__kstNow();
         var todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
         if (selectedDate === previousTodayKey && todayKey >= "2026-11-01" && todayKey <= "2027-02-28") {
           selectedDate = todayKey;
@@ -3401,7 +3409,7 @@
         render();
       }
       function scheduleDailyRefresh() {
-        var now = new Date();
+        var now = window.__kstNow();
         var previousTodayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
         var nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
         setTimeout(function () {
@@ -3411,7 +3419,7 @@
       }
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) return;
-        var now = new Date();
+        var now = window.__kstNow();
         var todayKey = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
         if (todayKey !== displayedBaselineKey) {
           var parts = displayedBaselineKey.split("-");
