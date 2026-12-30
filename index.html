@@ -2904,10 +2904,16 @@
            날짜별 줄(renderDateCatalog)을 대신 보여 줍니다.
            동그라미 색은 원래 자리(index) 기준으로 정합니다. */
         grid.innerHTML = catalog.map(function (item, i) {
-          var ev = catalogUpcomingEvent(item.name);
-          if ((!ev && !item.onRequest) || (ev && ev.status === "cancelled")) return "";
-          var tone = typeof item.tone === "number" ? item.tone : i + toneOffset;
-          return catalogItemHtml(item, tone, ev, false);
+          return { item: item, i: i, ev: catalogUpcomingEvent(item.name) };
+        }).filter(function (x) {
+          return !((!x.ev && !x.item.onRequest) || (x.ev && x.ev.status === "cancelled"));
+        }).sort(function (a, b) {
+          var ka = a.ev ? a.ev.date + a.ev.start : "9999";
+          var kb = b.ev ? b.ev.date + b.ev.start : "9999";
+          return ka < kb ? -1 : ka > kb ? 1 : a.i - b.i;
+        }).map(function (x) {
+          var tone = typeof x.item.tone === "number" ? x.item.tone : x.i + toneOffset;
+          return catalogItemHtml(x.item, tone, x.ev, false);
         }).join("");
       }
       /* 다가오는 월요공방 일정입니다. 목록필터의 ‘월요공방’과 같은 기준으로 셉니다.
