@@ -373,16 +373,16 @@
          칸 너비를 minmax(0, 1fr)로 고정해야 긴 이름이 칸을 밀어내 동그라미가 커지거나 겹치지 않습니다. */
       .catalog-grid {
         display: grid;
-        grid-template-columns: repeat(9, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 116px));
         gap: 8px;
         /* 칸 높이를 가장 긴 이름에 맞춰 늘려야 아래 날짜·잔여석·‘준비 중’ 표시가 가로로 한 줄로 정렬됩니다. */
         align-items: stretch;
       }
       /* 코바늘 원데이클래스는 6개라 칸을 여섯으로 나눕니다. */
-      .catalog-grid--six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .catalog-grid--six { grid-template-columns: repeat(3, minmax(0, 116px)); }
       /* 정규과정과 뜨개모임은 각각 2개라 칸 너비를 고정해 왼쪽부터 나란히 둡니다.
          줄 전체로 펼치면 동그라미 사이가 지나치게 벌어집니다. */
-      .catalog-grid--two { grid-template-columns: repeat(2, minmax(0, 116px)); }
+      .catalog-grid--two { grid-template-columns: repeat(3, minmax(0, 116px)); }
       .catalog-grid--one { grid-template-columns: minmax(0, 116px); }
       .catalog-item {
         border: 0; background: transparent; color: var(--ink);
