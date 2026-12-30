@@ -610,7 +610,7 @@
       .date-block.is-dateless .day { font-size: 1.3rem; }
       .event {
         display: grid;
-        grid-template-columns: 86px 1fr;
+        grid-template-columns: 86px minmax(0, 1fr);
         gap: 16px;
         background: var(--surface);
         border: 1px solid var(--line);
@@ -682,7 +682,7 @@
         margin: 2px 0 0; font-weight: 600; color: var(--blue-deep);
         display: flex; flex-wrap: wrap; column-gap: 0.35em; row-gap: 1px;
       }
-      .when .when-part { white-space: nowrap; }
+      .when .when-part { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
       /* 목록 보기와 캘린더 상세 모두 날짜·시간이 제목 아래, 아이콘 오른쪽 칸
          안에 있어 제목과 같은 왼쪽 선에 맞습니다. */
       .event .when.has-icon, .day-event .when.has-icon { margin-left: 0; }
@@ -1171,7 +1171,7 @@
 
         /* 일정 목록 카드 */
         .month-label { margin: 20px 0 10px; font-size: 0.98rem; }
-        .event { grid-template-columns: 60px 1fr; gap: 12px; padding: 14px; border-radius: 16px; margin-bottom: 10px; }
+        .event { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 16px; margin-bottom: 10px; }
         .date-block { padding: 10px 4px; border-radius: 12px; }
         .date-block .mon { font-size: 0.78rem; }
         .date-block .day { font-size: 1.45rem; }
