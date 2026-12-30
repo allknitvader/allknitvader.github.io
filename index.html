@@ -2004,7 +2004,8 @@
         }
         var note = eventNote(ev, showDeadline);
         if ((ev.kind || "").indexOf("원데이") !== -1 && ev.status === "open") {
-          note = note ? note + " 참가비 5만원(교재·재료 포함)" : "참가비 5만원(교재·재료 포함)";
+          var feeText = "참가비 " + (ev.fee || "5만원") + "(교재·재료 포함)";
+          note = note ? note + " " + feeText : feeText;
         }
         var sponsor = ev.sponsor || "";
         if (!note && !sponsor) return "";
@@ -2454,7 +2455,7 @@
           var whenHtml = ev.dateless
             ? '<span class="when-part">날짜 미정 ·</span>'
               + '<span class="when-part">' + (ev.onRequest
-                ? "2인 이상 요청시 오픈"
+                ? "2인 이상 요청시 오픈" + (ev.timeLabel ? " · " + ev.timeLabel : "")
                 : "일정이 정해지면 안내합니다") + "</span>"
             : '<span class="when-part">' + (isOpeningEvent(ev) ? "개강 " : "") + fmtDateLong(ev.date) + (timeRange ? " ·" : "") + "</span>"
               + (timeRange ? '<span class="when-part">' + timeRange + "</span>" : "");
@@ -2561,9 +2562,9 @@
            날짜·잔여석이 아이콘 아래에 자동으로 붙습니다. 다가오는 일정이 없을 때는
            이 두 수업만 ‘준비 중’ 대신 ‘요청시 오픈 / (2인 이상)’ 두 줄로 보입니다. */
         { name: "클레어가랜드 작가님의 ‘뜨개구리’ 만들기",
-          lines: ["뜨개구리 만들기"], icon: "frog", onRequest: true },
+          lines: ["뜨개구리 만들기"], icon: "frog", onRequest: true, fee: "8만원", timeLabel: "12:00–17:00 (5시간)" },
         { name: "인형만들기 원데이 클래스",
-          lines: ["츠무기공방 인형만들기"], icon: "doll", onRequest: true }
+          lines: ["츠무기공방 인형만들기"], icon: "doll", onRequest: true, fee: "8만원", timeLabel: "12:00–17:00 (5시간)" }
       ];
       var CROCHET_CATALOG = [
         { name: "코바늘입문_사슬수련",
@@ -2809,6 +2810,8 @@
               displayTitle: item.lines.join(" "),
               catalogName: item.name,
               onRequest: !!item.onRequest,
+              fee: item.fee || "",
+              timeLabel: item.timeLabel || "",
               status: item.onRequest ? "open" : "preparing",
               statusLabel: item.onRequest ? "요청시 오픈 (2인 이상)" : "준비 중",
               note: ""
