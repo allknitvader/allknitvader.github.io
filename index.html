@@ -2904,8 +2904,10 @@
            날짜별 줄(renderDateCatalog)을 대신 보여 줍니다.
            동그라미 색은 원래 자리(index) 기준으로 정합니다. */
         grid.innerHTML = catalog.map(function (item, i) {
+          var ev = catalogUpcomingEvent(item.name);
+          if (!ev && !item.onRequest) return "";
           var tone = typeof item.tone === "number" ? item.tone : i + toneOffset;
-          return catalogItemHtml(item, tone, catalogUpcomingEvent(item.name), false);
+          return catalogItemHtml(item, tone, ev, false);
         }).join("");
       }
       /* 다가오는 월요공방 일정입니다. 목록필터의 ‘월요공방’과 같은 기준으로 셉니다.
@@ -2981,7 +2983,7 @@
             var kind = item.kind || group.kind;
             if (!matches.length) {
               var hadDated = EVENTS.some(function (ev) { return ev.title.replace(/\s+/g, "") === item.name.replace(/\s+/g, ""); });
-              if (!hadDated) entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
+              if (!hadDated && item.onRequest) entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
               return;
             }
             matches.forEach(function (ev) {
@@ -3039,7 +3041,7 @@
           var heading = key === "dateless"
             ? '<h3 class="date-group-title">날짜 미정</h3>'
               + '<span class="date-group-count">' + groupEntries.length + "개</span>"
-              + '<span class="date-group-note">준비 중 · 요청시 오픈</span>'
+              + '<span class="date-group-note">요청시 오픈</span>'
             : '<h3 class="date-group-title">' + esc(fmtDateLong(key)) + "</h3>"
               + '<span class="date-group-count">' + groupEntries.length + "개</span>";
           return '<div class="date-group">'
