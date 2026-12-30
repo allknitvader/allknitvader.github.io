@@ -1338,8 +1338,8 @@
                HTML 미리보기에서도 배지를 눌러 아이콘 줄을 걸러 볼 수 있고,
                자바스크립트가 켜지면 아래 일정 목록까지 함께 맞춰 줍니다. -->
           <div class="catalog-filters" role="radiogroup" aria-label="아이콘 필터">
-            <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-all" value="all" checked /><label class="catalog-filter-btn" for="catalog-filter-all">전체<span class="filter-count">19</span></label></span>
-            <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-knit-oneday" value="knit-oneday" /><label class="catalog-filter-btn" for="catalog-filter-knit-oneday">대바늘 원데이<span class="filter-count">9</span></label></span>
+            <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-all" value="all" checked /><label class="catalog-filter-btn" for="catalog-filter-all">전체<span class="filter-count">18</span></label></span>
+            <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-knit-oneday" value="knit-oneday" /><label class="catalog-filter-btn" for="catalog-filter-knit-oneday">대바늘 원데이<span class="filter-count">8</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-crochet-oneday" value="crochet-oneday" /><label class="catalog-filter-btn" for="catalog-filter-crochet-oneday">코바늘 원데이<span class="filter-count">6</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-regular" value="regular" /><label class="catalog-filter-btn" for="catalog-filter-regular">정규과정<span class="filter-count">2</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-monday" value="monday" /><label class="catalog-filter-btn" for="catalog-filter-monday">월요공방<span class="filter-count" id="monday-filter-count">14</span></label></span>
@@ -2989,7 +2989,7 @@
             }
             var kind = item.kind || group.kind;
             if (!matches.length) {
-              if (kind !== "meetup" && kind !== "event") entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
+              if (kind !== "meetup" && kind !== "event" && item.name !== "숏로우특강") entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
               return;
             }
             matches.forEach(function (ev) {
