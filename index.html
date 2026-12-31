@@ -1350,7 +1350,7 @@
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-meetup" value="meetup" /><label class="catalog-filter-btn" for="catalog-filter-meetup">파티/이벤트<span class="filter-count">2</span></label></span>
             <!-- 과목별/날짜별 AB 셀렉터: 기본값은 과목별이고, 날짜별을 고르면 메인 아이콘은
                  같은 날짜끼리 한 줄로 모이고 일정 목록은 가까운 날짜 순으로 정렬됩니다. -->
-            <span class="view-order-switch" role="radiogroup" aria-label="보기 방식"><span class="view-order-option"><input type="radio" name="view-order" id="view-order-subject" value="subject" checked /><label class="view-order-btn" for="view-order-subject">과목별</label></span><span class="view-order-option"><input type="radio" name="view-order" id="view-order-date" value="date" /><label class="view-order-btn" for="view-order-date">날짜별</label></span></span>
+            <span class="view-order-switch" role="radiogroup" aria-label="보기 방식"><span class="view-order-option"><input type="radio" name="view-order" id="view-order-subject" value="subject" checked /><label class="view-order-btn" for="view-order-subject">항목순</label></span><span class="view-order-option"><input type="radio" name="view-order" id="view-order-date" value="date" /><label class="view-order-btn" for="view-order-date">날짜순</label></span></span>
           </div>
           <!-- 아래 동그라미 아이콘·일정 목록은 HTML 미리보기처럼 자바스크립트가
                실행되지 않는 곳에서도 일정표와 똑같이 보이도록 미리 채워 둔 것입니다.
@@ -1439,7 +1439,7 @@
           <div class="view-toggle" role="group" aria-label="보기 방식">
             <button class="view-btn" type="button" data-view="list" aria-pressed="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg>
-              <span class="view-btn-text"><strong>목록 보기</strong><small id="list-view-note">과목별로 모아 보기</small></span>
+              <span class="view-btn-text"><strong>목록 보기</strong><small id="list-view-note">항목순으로 모아 보기</small></span>
             </button>
             <button class="view-btn" type="button" data-view="calendar" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8V6.5M16 2.8V6.5"/><circle cx="8" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -2457,7 +2457,7 @@
       function syncDateOrderToggle() {
         viewOrderInputs.forEach(function (input) { input.checked = (input.value === "date") === dateOrder; });
         var note = document.getElementById("list-view-note");
-        if (note) note.textContent = dateOrder ? "날짜순으로 쭉 보기" : "과목별로 모아 보기";
+        if (note) note.textContent = dateOrder ? "날짜순으로 쭉 보기" : "항목순으로 모아 보기";
       }
       viewOrderInputs.forEach(function (input) { input.addEventListener("change", function () {
         dateOrder = input.value === "date" && input.checked;
