@@ -2877,8 +2877,12 @@
             }
             var kind = item.kind || group.kind;
             if (!matches.length) {
+              /* 원데이 수업은 지난·취소 일정이 있었어도 다가오는 일정이 없으면
+                 날짜 미정으로 맨 뒤 줄에 보여 줍니다. 지난 모임·행사는 제외합니다. */
               var hadDated = EVENTS.some(function (ev) { return ev.title.replace(/\s+/g, "") === item.name.replace(/\s+/g, ""); });
-              if (!hadDated) entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
+              if (kind === "knit-oneday" || kind === "crochet-oneday" || !hadDated) {
+                entries.push({ item: item, tone: tone, ev: null, kind: kind, order: entries.length });
+              }
               return;
             }
             matches.forEach(function (ev) {
