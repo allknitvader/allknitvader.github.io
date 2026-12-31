@@ -372,7 +372,7 @@
       .catalog-grid--one { grid-template-columns: minmax(0, 116px); }
       .catalog-item {
         border: 0; background: transparent; color: var(--ink);
-        min-width: 0; width: 100%; height: 100%;
+        min-width: 0; width: 100%;
         display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; justify-items: center;
         gap: 8px; padding: 2px 1px 0; min-height: 0; text-align: center;
         font: inherit;
@@ -385,17 +385,17 @@
            5px까지만 뻗습니다. 3px씩 띄우면 6px가 돼 모바일 간격 6px에서
            아래 이름 글자에 닿고, 간격 2px인 날짜 미정에서는 침범합니다. */
         outline: 3px solid transparent; outline-offset: 2px;
-        transition: outline-color 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+        transition: outline-color 0.3s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, box-shadow 0.3s ease;
       }
       button.catalog-item:hover .catalog-circle,
       button.catalog-item:focus-visible .catalog-circle { outline-color: var(--blue); }
       button.catalog-item:hover .catalog-circle,
       button.catalog-item:focus-visible .catalog-circle { transform: scale(1.05); }
-      button.catalog-item.is-selected .catalog-circle { transform: scale(1.08); }
-      button.catalog-item:active .catalog-circle { transform: scale(1.12); }
+      button.catalog-item.is-selected .catalog-circle { transform: scale(1.2); }
+      button.catalog-item:active .catalog-circle { transform: scale(1.26); }
       /* 눌러서 그 클래스 일정만 보고 있는 아이콘은 동그라미와 이름으로 표시합니다. */
-      button.catalog-item.is-selected .catalog-circle { outline-color: var(--coral); border-color: var(--coral); }
-      .catalog-item.is-selected .catalog-name { color: var(--coral); }
+      button.catalog-item.is-selected .catalog-circle { outline-color: var(--coral); border-color: var(--coral); box-shadow: 0 0 0 3px var(--coral), 0 0 0 8px var(--coral-soft), 0 10px 20px rgba(194, 78, 90, 0.35); }
+      .catalog-item.is-selected .catalog-name { color: var(--coral); font-weight: 800; }
       .catalog-circle svg { width: 50%; height: auto; }
       /* 동그라미 색은 아이콘 목록과 일정 목록에서 같은 색으로 맞춥니다. */
       .tone-0 .catalog-circle { background: var(--sage-soft); color: var(--sage); }
@@ -1327,11 +1327,11 @@
       /* 메인 아이콘을 누르면 스크롤로 옮기지 않고, 아이콘 줄 바로 아래
          그 자리에서 수업 카드가 아래에서 부드럽게 올라오며 나타납니다. */
       html, body { overflow-anchor: none; }
-      .selected-class-panel { grid-column: 1 / -1; align-self: start; height: auto; min-height: 0; width: 100%; margin-top: 10px; overflow: visible; text-align: left; }
+      .selected-class-panel { grid-column: 1 / -1; align-self: start; justify-self: stretch; height: auto; min-height: 0; max-height: none; width: 100%; margin-top: 14px; overflow: visible; text-align: left; }
       .selected-class-cards { display: block; }
-      .selected-class-cards .event { height: auto; min-height: 0; align-self: start; }
+      .selected-class-cards .event { height: auto; min-height: 0; align-self: start; align-content: start; animation: none; }
       .selected-class-panel[hidden] { display: none; }
-      .selected-class-panel.is-entering { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+      .selected-class-panel.is-entering { animation: none; }
       .selected-class-head {
         display: flex; align-items: center; justify-content: space-between;
         gap: 12px; margin-bottom: 10px;
@@ -3132,15 +3132,11 @@
           /* 높이 애니메이션은 그리드 안에서 패널을 거대한 빈 상자로
              늘릴 수 있어 쓰지 않습니다. 카드가 아래에서 부드럽게
              올라오며 나타나는 움직임만 실제로 재생합니다. */
-          panel.animate([
-            { opacity: 0, transform: "translateY(22px)" },
-            { opacity: 1, transform: "translateY(0)" }
-          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "backwards" });
           panel.querySelectorAll(".selected-class-cards .event").forEach(function (card, idx) {
             card.animate([
-              { opacity: 0, transform: "translateY(18px)" },
-              { opacity: 1, transform: "translateY(0)" }
-            ], { duration: 550, delay: idx * 60, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "backwards" });
+              { opacity: 0, transform: "translateY(40px) scale(0.96)" },
+              { opacity: 1, transform: "translateY(0) scale(1)" }
+            ], { duration: 680, delay: idx * 110, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "backwards" });
           });
         }
         if (clickedKey) {
