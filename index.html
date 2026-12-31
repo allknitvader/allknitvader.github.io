@@ -1326,7 +1326,8 @@
       .day-event:nth-child(5) { animation-delay: 0.18s; }
       /* 메인 아이콘을 누르면 스크롤로 옮기지 않고, 아이콘 줄 바로 아래
          그 자리에서 수업 카드가 아래에서 부드럽게 올라오며 나타납니다. */
-      .selected-class-panel { margin-top: 16px; overflow: hidden; }
+      html, body { overflow-anchor: none; }
+      .selected-class-panel { grid-column: 1 / -1; width: 100%; margin-top: 10px; overflow: hidden; text-align: left; }
       .selected-class-panel[hidden] { display: none; }
       .selected-class-panel.is-entering { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
       .selected-class-head {
@@ -3092,21 +3093,31 @@
         if (panel) panel.remove();
       }
       function showSelectedClassPanel(btn, clickedKey) {
-        var section = btn.closest(".catalog-section") || btn.closest("section");
-        if (!section || !selectedClass) return;
+        var grid = btn.closest(".catalog-grid, .date-group-grid");
+        if (!grid || !selectedClass) return;
+        /* 섹션 전체 아래가 아니라, 누른 아이콘이 속한 줄의 마지막
+           아이콘 바로 뒤에 패널을 넣어 그 줄 아래에서 펼쳐지게 합니다. */
+        var rowTop = btn.offsetTop;
+        var rowItems = Array.prototype.filter.call(
+          grid.querySelectorAll(":scope > .catalog-item"),
+          function (item) { return Math.abs(item.offsetTop - rowTop) <= 2; }
+        );
+        var anchor = rowItems.length ? rowItems[rowItems.length - 1] : btn;
         var panel = document.getElementById("selected-class-panel");
-        var prevHeight = (panel && panel.parentNode === section.parentNode
-          && panel.previousElementSibling === section) ? panel.offsetHeight : 0;
+        var prevHeight = (panel && panel.parentNode === grid
+          && panel.previousElementSibling === anchor) ? panel.offsetHeight : 0;
         if (!panel) {
           panel = document.createElement("div");
           panel.id = "selected-class-panel";
           panel.className = "selected-class-panel";
           panel.setAttribute("aria-live", "polite");
         }
-        section.insertAdjacentElement("afterend", panel);
+        anchor.insertAdjacentElement("afterend", panel);
         var count = timeline.querySelectorAll(".event").length;
-        var cards = timeline.innerHTML.trim()
-          || '<p class="day-empty">다가오는 일정이 아직 없습니다.</p>';
+        var cards = Array.prototype.map.call(
+          timeline.querySelectorAll(".event"),
+          function (el) { return el.outerHTML; }
+        ).join("") || '<p class="day-empty">다가오는 일정이 아직 없습니다.</p>';
         panel.innerHTML = '<div class="selected-class-head"><p>‘'
           + esc(selectedClass.label) + "’ 일정 · " + count + '개</p>'
           + '<button class="class-filter-clear" type="button" data-selected-class-clear>전체 일정 보기</button></div>'
@@ -3163,10 +3174,15 @@
            먼저 보여 준 뒤, 스크롤 없이 그 자리에서 카드가 나타납니다. */
         setTimeout(function () {
           if (!selectedClass || selectedClass.name !== name) return;
+          /* 아래 목록이 걸러지며 짧아져도 화면이 튀지 않게,
+             누른 순간의 스크롤 위치를 그대로 유지합니다. */
+          var keepY = window.scrollY;
           /* 정원마감 일정도 그 클래스 일정이면 함께 보이도록 다가오는 일정 기준으로 봅니다. */
           setFilter("upcoming", true);
           setView("list");
           showSelectedClassPanel(btn, clickedKey);
+          window.scrollTo(0, keepY);
+          requestAnimationFrame(function () { window.scrollTo(0, keepY); });
         }, reduce ? 0 : 280);
       }
       document.querySelectorAll(".catalog-grid").forEach(function (grid) {
