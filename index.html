@@ -1313,21 +1313,31 @@
       .catalog-card, .event, .course-card, .panel, .calendar-card {
         animation: card-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
       }
-      /* 아이콘을 눌러 목록으로 이동할 때는 스크롤이 도착할 즈음 카드가
-         나타나도록 조금 늦춰, 예시처럼 아이콘 다음에 카드가 보이게 합니다. */
-      #timeline.is-entering .event { animation-delay: 0.18s; }
+      /* 아이콘을 누르면 그 자리 패널에서 카드가 바로 나타나므로
+         목록 카드에 스크롤 도착을 기다리는 지연을 두지 않습니다. */
       .event:nth-child(2) { animation-delay: 0.05s; }
       .event:nth-child(3) { animation-delay: 0.1s; }
       .event:nth-child(4) { animation-delay: 0.15s; }
-      #timeline.is-entering .event:nth-child(2) { animation-delay: 0.23s; }
-      #timeline.is-entering .event:nth-child(3) { animation-delay: 0.28s; }
-      #timeline.is-entering .event:nth-child(4) { animation-delay: 0.33s; }
       .day-detail { overflow: hidden; }
       .day-detail.is-entering { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
       .day-event { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
       .day-event:nth-child(3) { animation-delay: 0.06s; }
       .day-event:nth-child(4) { animation-delay: 0.12s; }
       .day-event:nth-child(5) { animation-delay: 0.18s; }
+      /* 메인 아이콘을 누르면 스크롤로 옮기지 않고, 아이콘 줄 바로 아래
+         그 자리에서 수업 카드가 아래에서 부드럽게 올라오며 나타납니다. */
+      .selected-class-panel { margin-top: 16px; overflow: hidden; }
+      .selected-class-panel[hidden] { display: none; }
+      .selected-class-panel.is-entering { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+      .selected-class-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; margin-bottom: 10px;
+      }
+      .selected-class-head p { margin: 0; font-weight: 700; }
+      .selected-class-cards .event { animation-delay: 0s; }
+      .selected-class-cards .event:nth-of-type(2) { animation-delay: 0.06s; }
+      .selected-class-cards .event:nth-of-type(3) { animation-delay: 0.12s; }
+      .selected-class-cards .event:nth-of-type(4) { animation-delay: 0.18s; }
       .cal-cell { transition: outline-color 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.28s cubic-bezier(0.22, 0.61, 0.36, 1); }
       .cal-icon .catalog-circle { transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1); }
       .cal-cell.is-selected .cal-icon .catalog-circle { transform: scale(1.1); }
@@ -2262,8 +2272,9 @@
       }
 
       /* 캘린더에서는 종료·취소됐거나 날짜가 지난 일정도 회색으로 남깁니다.
-         목록의 기본 ‘다가오는 일정’ 필터가 캘린더에서 지난 수업을 숨기지 않게 하고,
-         다른 필터(신청 가능 등)와 검색은 캘린더에도 그대로 적용합니다. */
+         목록 필터·검색·고른 클래스와 상관없이 날짜 있는 일정을 빠짐없이
+         보여 줍니다. 아이콘을 눌러 한 클래스만 보던 상태로 캘린더에
+         들어와도 다른 수업이 사라지지 않게 하기 위해서입니다. */
       function isEndedEvent(ev) {
         var today = window.__kstNow();
         today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -2297,9 +2308,7 @@
         if (!banner) return;
         banner.hidden = !selectedClass;
         if (!selectedClass) return;
-        var count = currentView === "calendar"
-          ? applyFilters(CAL_EVENTS, true).length
-          : applyFilters(EVENTS.concat(datelessCatalogItems())).length;
+        var count = applyFilters(EVENTS.concat(datelessCatalogItems())).length;
         var text = "‘" + selectedClass.label + "’ 일정만 보고 있습니다 · " + count + "개";
         var textEl = document.getElementById("class-filter-text");
         if (textEl.textContent !== text) textEl.textContent = text;
@@ -2448,6 +2457,7 @@
         if (!keepClass && selectedClass) {
           selectedClass = null;
           syncCatalogSelection();
+          if (typeof hideSelectedClassPanel === "function") hideSelectedClassPanel();
         }
         document.querySelectorAll(".chip-btn[data-filter]").forEach(function (b) {
           b.setAttribute("aria-pressed", b.getAttribute("data-filter") === name ? "true" : "false");
@@ -2479,6 +2489,7 @@
       }
       viewOrderInputs.forEach(function (input) { input.addEventListener("change", function () {
         dateOrder = input.value === "date" && input.checked;
+        hideSelectedClassPanel();
         syncDateOrderToggle();
         /* 메인 아이콘도 같은 토글을 따라 날짜별 줄로 바꾸거나 원래 줄로 되돌립니다.
            renderCatalogs는 아래에 정의돼 있지만, 누르는 시점에는 이미 준비돼 있습니다. */
@@ -3055,6 +3066,7 @@
       document.querySelectorAll('input[name="catalog-filter"]').forEach(function (input) {
         input.addEventListener("change", function () {
           var name = input.value;
+          hideSelectedClassPanel();
           setCatalogFilter(name);
           /* ‘월요공방’을 고르면 아래 일정 목록도 월요공방 수업만 보이게 맞추고,
              다른 종류를 고르면 월요공방으로 걸러 둔 목록을 다가오는 일정으로 되돌립니다. */
@@ -3072,6 +3084,60 @@
          날짜순에서는 같은 수업 아이콘이 날짜마다 반복되므로, 다른 날짜의
          같은 수업 아이콘을 누르면 선택을 풀지 않고 그 날짜 일정을 강조합니다.
          종류별 줄과 날짜별 줄 모두 같은 동작을 씁니다. */
+      /* 고른 클래스 카드는 스크롤로 이동하지 않고, 누른 아이콘 줄 바로
+         아래 그 자리에서 부드럽게 펼쳐 보여 줍니다. 아래 일정 목록도
+         같은 클래스로 걸러 두어, 내려가서 봐도 같은 일정이 나옵니다. */
+      function hideSelectedClassPanel() {
+        var panel = document.getElementById("selected-class-panel");
+        if (panel) panel.remove();
+      }
+      function showSelectedClassPanel(btn, clickedKey) {
+        var section = btn.closest(".catalog-section") || btn.closest("section");
+        if (!section || !selectedClass) return;
+        var panel = document.getElementById("selected-class-panel");
+        var prevHeight = (panel && panel.parentNode === section.parentNode
+          && panel.previousElementSibling === section) ? panel.offsetHeight : 0;
+        if (!panel) {
+          panel = document.createElement("div");
+          panel.id = "selected-class-panel";
+          panel.className = "selected-class-panel";
+          panel.setAttribute("aria-live", "polite");
+        }
+        section.insertAdjacentElement("afterend", panel);
+        var count = timeline.querySelectorAll(".event").length;
+        var cards = timeline.innerHTML.trim()
+          || '<p class="day-empty">다가오는 일정이 아직 없습니다.</p>';
+        panel.innerHTML = '<div class="selected-class-head"><p>‘'
+          + esc(selectedClass.label) + "’ 일정 · " + count + '개</p>'
+          + '<button class="class-filter-clear" type="button" data-selected-class-clear>전체 일정 보기</button></div>'
+          + '<div class="selected-class-cards">' + cards + "</div>";
+        panel.classList.remove("is-entering");
+        void panel.offsetWidth;
+        panel.classList.add("is-entering");
+        var reducePanel = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reducePanel && panel.animate) {
+          var nextHeight = panel.offsetHeight;
+          panel.animate([
+            { height: prevHeight + "px", opacity: 0.35 },
+            { height: nextHeight + "px", opacity: 1 }
+          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)" });
+        }
+        if (clickedKey) {
+          panel.querySelectorAll("[data-event-key]").forEach(function (el) {
+            if (el.getAttribute("data-event-key") === clickedKey) {
+              el.classList.add("is-target");
+              setTimeout(function () { el.classList.remove("is-target"); }, 2600);
+            }
+          });
+        }
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest("[data-selected-class-clear]")) return;
+        selectedClass = null;
+        syncCatalogSelection();
+        hideSelectedClassPanel();
+        render();
+      });
       function handleCatalogItemClick(e) {
         var btn = e.target.closest("[data-catalog-name]");
         if (!btn) return;
@@ -3081,6 +3147,7 @@
           && (!clickedKey || !selectedClass.key || selectedClass.key === clickedKey)) {
           selectedClass = null;
           syncCatalogSelection();
+          hideSelectedClassPanel();
           render();
           return;
         }
@@ -3093,27 +3160,13 @@
         searchInput.value = "";
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         /* 예시 영상처럼 아이콘이 커지고 선택 테두리가 또렷해지는 것을
-           먼저 보여 준 뒤에 목록으로 옮겨 가 카드가 나타나게 합니다.
-           누르자마자 스크롤하면 아이콘 전환을 볼 수 없습니다. */
+           먼저 보여 준 뒤, 스크롤 없이 그 자리에서 카드가 나타납니다. */
         setTimeout(function () {
+          if (!selectedClass || selectedClass.name !== name) return;
           /* 정원마감 일정도 그 클래스 일정이면 함께 보이도록 다가오는 일정 기준으로 봅니다. */
-          timeline.classList.add("is-entering");
           setFilter("upcoming", true);
           setView("list");
-          document.getElementById("class-filter-banner").scrollIntoView({
-            behavior: reduce ? "auto" : "smooth", block: "start"
-          });
-          setTimeout(function () { timeline.classList.remove("is-entering"); }, 1100);
-          /* 누른 아이콘의 날짜 일정을 일정 목록에서 잠깐 강조합니다. */
-          var key = clickedKey;
-          if (!key) return;
-          var target = null;
-          timeline.querySelectorAll("[data-event-key]").forEach(function (el) {
-            if (el.getAttribute("data-event-key") === key) target = el;
-          });
-          if (!target) return;
-          target.classList.add("is-target");
-          setTimeout(function () { target.classList.remove("is-target"); }, 2600);
+          showSelectedClassPanel(btn, clickedKey);
         }, reduce ? 0 : 280);
       }
       document.querySelectorAll(".catalog-grid").forEach(function (grid) {
@@ -3123,9 +3176,10 @@
       document.getElementById("class-filter-clear").addEventListener("click", function () {
         selectedClass = null;
         syncCatalogSelection();
+        hideSelectedClassPanel();
         render();
       });
-      searchInput.addEventListener("input", render);
+      searchInput.addEventListener("input", function () { hideSelectedClassPanel(); render(); });
 
       /* ---------- Calendar view ---------- */
       function dateKey(y, m, d) {
@@ -3141,7 +3195,7 @@
         return ev.title;
       }
       function renderDayDetail(animateDetail) {
-        var dayEvents = applyFilters(CAL_EVENTS, true).filter(function (ev) {
+        var dayEvents = CAL_EVENTS.filter(function (ev) {
           return ev.date === selectedDate;
         });
         var anyThatDay = CAL_EVENTS.some(function (ev) { return ev.date === selectedDate; });
@@ -3152,9 +3206,7 @@
           + (dayEvents.some(function (ev) { return ev.status !== "holiday"; })
               ? '<p class="day-venue">' + esc(VENUE) + "</p>" : "");
         if (!dayEvents.length) {
-          html += '<p class="day-empty">' + (anyThatDay
-            ? "이 날 일정은 지금 선택한 필터·검색 조건에 맞지 않습니다. 필터를 바꿔 보세요."
-            : "이 날은 일정이 없습니다. 일정이 있는 날짜를 눌러 보세요.") + "</p>";
+          html += '<p class="day-empty">이 날은 일정이 없습니다. 일정이 있는 날짜를 눌러 보세요.</p>';
         }
         dayEvents.forEach(function (ev) {
           var idx = CAL_EVENTS.indexOf(ev);
@@ -3212,7 +3264,7 @@
         calNext.disabled = (y * 12 + m) >= (CAL_MAX.y * 12 + CAL_MAX.m);
 
         var byDate = {};
-        applyFilters(CAL_EVENTS, true).forEach(function (ev) {
+        CAL_EVENTS.forEach(function (ev) {
           if (!byDate[ev.date]) byDate[ev.date] = [];
           byDate[ev.date].push(ev);
         });
