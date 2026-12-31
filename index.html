@@ -874,6 +874,7 @@
       .cal-weekdays .sun { color: var(--coral); }
       .cal-weekdays .sat { color: var(--blue); }
       .cal-cell {
+        text-align: center;
         min-height: 132px;
         border: 1px solid var(--line);
         border-radius: 12px;
@@ -885,7 +886,7 @@
       .cal-cell.is-blank { border-color: transparent; background: transparent; cursor: default; }
       .cal-cell.has-events { background: var(--surface); }
       .cal-cell:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
-      .cal-cell.is-selected { outline: 2px solid var(--blue); outline-offset: -1px; }
+      .cal-cell.is-selected { outline: 2.5px solid var(--coral); outline-offset: -1px; }
       .cal-day { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; margin-bottom: 5px; }
       .cal-cell.is-sun .cal-day { color: var(--coral); }
       .cal-cell.is-sat .cal-day { color: var(--blue); }
@@ -1269,6 +1270,30 @@
         .session { padding: 8px 6px; }
         .session .d { font-size: 0.82rem; }
         .session .t { font-size: 0.72rem; }
+      }
+
+      /* 예시 화면 적용(모바일): 제목·장소·필터는 배경 위에, 아이콘 묶음은 흰 카드로. */
+      @media (max-width: 640px) {
+        header.hero {
+          margin-top: 14px; background: transparent; border: 0;
+          border-radius: 0; box-shadow: none; overflow: visible;
+        }
+        header.hero .hero-body { display: flex; flex-direction: column; padding: 6px 2px 0; }
+        header.hero h1 { order: 1; margin-bottom: 4px; }
+        header.hero .venue-eyebrow { order: 2; margin: 0; }
+        header.hero .title-divider { display: none; }
+        header.hero .catalog-filters { order: 3; }
+        header.hero .catalog-section { order: 4; width: 100%; margin-top: 16px; }
+        header.hero .catalog-section--crochet,
+        header.hero .catalog-section--separated { padding-top: 0; border-top: 0; }
+        header.hero .catalog-card {
+          background: var(--surface); border: 1px solid var(--line);
+          border-radius: 20px; box-shadow: 0 6px 18px rgba(76, 47, 71, 0.10);
+          padding: 18px 14px;
+        }
+        .cal-guide-list { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+        .cal-guide-list li { font-size: 0.86rem; }
+        .cal-guide-icon .catalog-circle { width: 30px; }
       }
       @media print {
         body { background: #fff; }
@@ -2094,19 +2119,26 @@
       var calIconGuide = document.getElementById("cal-icon-guide");
       var CAL_MIN = { y: 2026, m: 10 }; /* 2026년 11월 */
       var CAL_MAX = { y: 2027, m: 1 };  /* 2027년 2월 */
-      var calCursor = (function () {
+      /* 캘린더는 오늘 달이 아니라 다음 일정이 있는 달로 엽니다.
+         연말처럼 이번 달 일정이 다 지났으면 다음 달 일정부터 바로 보입니다. */
+      var initialCalDate = (function () {
         var now = window.__kstNow();
-        var cur = { y: now.getFullYear(), m: now.getMonth() };
+        var todayKey = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+        var next = CAL_EVENTS.filter(function (ev) {
+          return ev.date >= todayKey && ev.status !== "done" && ev.status !== "cancelled" && ev.status !== "holiday";
+        })[0];
+        if (next) return next.date;
+        if (todayKey >= "2026-11-01" && todayKey <= "2027-02-28") return todayKey;
+        return todayKey < "2026-11-01" ? "2026-11-23" : "2027-02-28";
+      })();
+      var calCursor = (function () {
+        var parts = initialCalDate.split("-");
+        var cur = { y: +parts[0], m: +parts[1] - 1 };
         if (cur.y * 12 + cur.m < CAL_MIN.y * 12 + CAL_MIN.m) return { y: CAL_MIN.y, m: CAL_MIN.m };
         if (cur.y * 12 + cur.m > CAL_MAX.y * 12 + CAL_MAX.m) return { y: CAL_MAX.y, m: CAL_MAX.m };
         return cur;
       })();
-      var selectedDate = (function () {
-        var now = window.__kstNow();
-        var key = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
-        if (key >= "2026-11-01" && key <= "2027-02-28") return key;
-        return key < "2026-11-01" ? "2026-11-23" : "2027-02-28";
-      })();
+      var selectedDate = initialCalDate;
 
       function parseDate(s) {
         var p = s.split("-");
@@ -3303,7 +3335,7 @@
           "2027-01-03",
           "주목할 니팅클래스 · 니팅베이직 대바늘 입문 클래스 · 수강생 모집 중",
           "주목할 니팅클래스 · 니팅베이직 대바늘 입문 클래스 · 신청마감",
-          "잔여 2석");
+          "잔여 1석");
         updateOneCourseApplyState(
           { btn: "crochet-apply-btn", info: "crochet-apply-info", deadline: "crochet-apply-deadline", note: "crochet-recruit-note" },
           "2027-01-02",
