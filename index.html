@@ -1327,7 +1327,9 @@
       /* 메인 아이콘을 누르면 스크롤로 옮기지 않고, 아이콘 줄 바로 아래
          그 자리에서 수업 카드가 아래에서 부드럽게 올라오며 나타납니다. */
       html, body { overflow-anchor: none; }
-      .selected-class-panel { grid-column: 1 / -1; width: 100%; margin-top: 10px; overflow: hidden; text-align: left; }
+      .selected-class-panel { grid-column: 1 / -1; align-self: start; height: auto; min-height: 0; width: 100%; margin-top: 10px; overflow: visible; text-align: left; }
+      .selected-class-cards { display: block; }
+      .selected-class-cards .event { height: auto; min-height: 0; align-self: start; }
       .selected-class-panel[hidden] { display: none; }
       .selected-class-panel.is-entering { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
       .selected-class-head {
@@ -3127,11 +3129,19 @@
         panel.classList.add("is-entering");
         var reducePanel = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!reducePanel && panel.animate) {
-          var nextHeight = panel.offsetHeight;
+          /* 높이 애니메이션은 그리드 안에서 패널을 거대한 빈 상자로
+             늘릴 수 있어 쓰지 않습니다. 카드가 아래에서 부드럽게
+             올라오며 나타나는 움직임만 실제로 재생합니다. */
           panel.animate([
-            { height: prevHeight + "px", opacity: 0.35 },
-            { height: nextHeight + "px", opacity: 1 }
-          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)" });
+            { opacity: 0, transform: "translateY(22px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "backwards" });
+          panel.querySelectorAll(".selected-class-cards .event").forEach(function (card, idx) {
+            card.animate([
+              { opacity: 0, transform: "translateY(18px)" },
+              { opacity: 1, transform: "translateY(0)" }
+            ], { duration: 550, delay: idx * 60, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "backwards" });
+          });
         }
         if (clickedKey) {
           panel.querySelectorAll("[data-event-key]").forEach(function (el) {
@@ -3266,11 +3276,10 @@
            높이까지 함께 움직여야 아래 내용이 갑자기 밀리지 않습니다. */
         var reduceDetail = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (animateDetail && !reduceDetail && dayDetail.animate) {
-          var nextHeight = dayDetail.offsetHeight;
           dayDetail.animate([
-            { height: prevHeight + "px", opacity: 0.35 },
-            { height: nextHeight + "px", opacity: 1 }
-          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)" });
+            { opacity: 0, transform: "translateY(22px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", fill: "backwards" });
         }
       }
       function renderCalendar(animateDetail) {
