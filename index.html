@@ -199,8 +199,7 @@
          HTML 미리보기에서도 눌러서 걸러 볼 수 있게 합니다. 실제 입력 칸은 숨기고
          라벨을 기존 배지 모양 그대로 보여 줍니다. */
       .catalog-filter-option { position: relative; display: inline-flex; flex: 0 0 auto; }
-      .catalog-filter-option:has(.date-order-btn) { margin-left: auto; }
-      .catalog-filter-option:has(.date-order-btn) .date-order-btn { margin-left: 0; }
+      .view-order-switch { margin-left: auto; }
       /* 입력 칸이 배지 전체를 덮어 어디를 눌러도 선택되게 하고, 모양은 라벨이 맡습니다. */
       .catalog-filters input {
         position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0;
@@ -218,65 +217,53 @@
       /* 고른 종류의 아이콘 줄만 보여 주는 규칙입니다. 자바스크립트가 켜진 화면에서는
          setCatalogFilter가 같은 상태를 hidden으로 맞추고, 꺼진 미리보기에서는
          이 규칙만으로 필터가 동작합니다. 날짜순을 켜면 종류별 줄 대신 날짜별 줄을 보여 줍니다. */
-      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group]:not([data-catalog-group="knit-oneday"]),
-      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group]:not([data-catalog-group="crochet-oneday"]),
-      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group]:not([data-catalog-group="regular"]),
-      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group]:not([data-catalog-group="meetup"]),
-      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group]:not([data-catalog-group="monday"]) { display: none; }
-      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group="knit-oneday"],
-      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group="crochet-oneday"],
-      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group="regular"],
-      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group="meetup"],
-      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):not(:has(#date-order-toggle:checked)) [data-catalog-group="monday"] {
+      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group]:not([data-catalog-group="knit-oneday"]),
+      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group]:not([data-catalog-group="crochet-oneday"]),
+      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group]:not([data-catalog-group="regular"]),
+      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group]:not([data-catalog-group="meetup"]),
+      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group]:not([data-catalog-group="monday"]) { display: none; }
+      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group="knit-oneday"],
+      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group="crochet-oneday"],
+      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group="regular"],
+      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group="meetup"],
+      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):not(:has(input[name="view-order"][value="date"]:checked)) [data-catalog-group="monday"] {
         display: block; margin-top: 20px; padding-top: 0; border-top: 0;
       }
-      .hero-body:has(#date-order-toggle:checked) [data-catalog-group] { display: none; }
-      .hero-body:has(#date-order-toggle:checked) #date-catalog-section { display: block; }
+      .hero-body:has(input[name="view-order"][value="date"]:checked) [data-catalog-group] { display: none; }
+      .hero-body:has(input[name="view-order"][value="date"]:checked) #date-catalog-section { display: block; }
       /* 날짜순에서 종류를 고르면 그 종류 아이콘만 남기고, 빈 날짜 줄은 숨깁니다.
          월요공방은 월요공방 일정 아이콘(data-monday)에만 붙습니다. */
-      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):has(#date-order-toggle:checked) .date-group .catalog-item:not([data-kind="knit-oneday"]),
-      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):has(#date-order-toggle:checked) .date-group .catalog-item:not([data-kind="crochet-oneday"]),
-      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):has(#date-order-toggle:checked) .date-group .catalog-item:not([data-kind="regular"]),
-      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):has(#date-order-toggle:checked) .date-group .catalog-item:not([data-kind="meetup"]),
-      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):has(#date-order-toggle:checked) .date-group .catalog-item:not([data-monday="1"]) { display: none; }
-      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):has(#date-order-toggle:checked) .date-group:not(:has(.catalog-item[data-kind="knit-oneday"])),
-      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):has(#date-order-toggle:checked) .date-group:not(:has(.catalog-item[data-kind="crochet-oneday"])),
-      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):has(#date-order-toggle:checked) .date-group:not(:has(.catalog-item[data-kind="regular"])),
-      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):has(#date-order-toggle:checked) .date-group:not(:has(.catalog-item[data-kind="meetup"])),
-      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):has(#date-order-toggle:checked) .date-group:not(:has(.catalog-item[data-monday="1"])) { display: none; }
-      /* ‘날짜순’ 버튼은 종류 필터가 아니라 정렬 토글이라 필터 배지들과 구분해 보여 줍니다.
-         높이·글자 크기·모서리는 배지와 같게 맞춰 통일감은 유지하되, 줄 오른쪽 끝으로
-         떨어뜨려 왼쪽에 세로 구분선을 두고, 자줏빛 필터와 다른 그린 계열에
-         점선 테두리와 정렬 화살표 아이콘을 붙여 정렬 버튼임이 드러나게 합니다.
-         꺼짐은 연한 그린 배경, 켜짐은 진한 그린 배경으로 상태가 분명히 갈립니다. */
-      .date-order-btn {
-        position: relative;
-        margin-left: auto;
-        gap: 6px;
+      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group .catalog-item:not([data-kind="knit-oneday"]),
+      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group .catalog-item:not([data-kind="crochet-oneday"]),
+      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group .catalog-item:not([data-kind="regular"]),
+      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group .catalog-item:not([data-kind="meetup"]),
+      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group .catalog-item:not([data-monday="1"]) { display: none; }
+      .hero-body:has(input[name="catalog-filter"][value="knit-oneday"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group:not(:has(.catalog-item[data-kind="knit-oneday"])),
+      .hero-body:has(input[name="catalog-filter"][value="crochet-oneday"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group:not(:has(.catalog-item[data-kind="crochet-oneday"])),
+      .hero-body:has(input[name="catalog-filter"][value="regular"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group:not(:has(.catalog-item[data-kind="regular"])),
+      .hero-body:has(input[name="catalog-filter"][value="meetup"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group:not(:has(.catalog-item[data-kind="meetup"])),
+      .hero-body:has(input[name="catalog-filter"][value="monday"]:checked):has(input[name="view-order"][value="date"]:checked) .date-group:not(:has(.catalog-item[data-monday="1"])) { display: none; }
+      /* 과목별/날짜별 AB 셀렉터: 두 칸 중 고른 쪽만 진한 그린으로 채웁니다. */
+      .view-order-switch {
+        position: relative; display: inline-flex; flex: 0 0 auto;
+        border: 1.5px solid var(--sage); border-radius: 999px; overflow: hidden;
         background: var(--badge-open-bg);
-        border-style: dashed;
-        border-color: var(--sage);
-        color: var(--badge-open-ink);
       }
-      .date-order-btn::before {
-        content: "";
-        position: absolute;
-        left: -13px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 1px;
-        height: 58%;
-        background: var(--line);
+      .view-order-switch::before {
+        content: ""; position: absolute; left: -13px; top: 50%; transform: translateY(-50%);
+        width: 1px; height: 58%; background: var(--line);
       }
-      .date-order-btn svg { flex: 0 0 auto; width: 15px; height: 15px; }
-      .date-order-btn:hover { border-color: var(--badge-green-bg); color: var(--badge-open-ink); }
-      .catalog-filters input:checked + .date-order-btn {
-        background: var(--badge-green-bg);
-        border-style: solid;
-        border-color: var(--badge-green-bg);
-        color: var(--badge-green-ink);
+      .view-order-option { position: relative; display: inline-flex; }
+      .view-order-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 2.75rem; padding: 0 16px; white-space: nowrap;
+        font-weight: 700; line-height: 1.25; cursor: pointer; color: var(--badge-open-ink);
+        transition: background 0.15s, color 0.15s;
       }
-      .catalog-filters input:focus-visible + .date-order-btn { outline: 3px solid var(--sage); outline-offset: 2px; }
+      .catalog-filters input:checked + .view-order-btn {
+        background: var(--badge-green-bg); color: var(--badge-green-ink);
+      }
+      .catalog-filters input:focus-visible + .view-order-btn { outline: 3px solid var(--sage); outline-offset: -3px; }
       /* 필터로 숨긴 아이콘 줄은 보이지 않게 하고, 맨 위에 보이는 줄은 구분선 없이 뱃지 아래에 붙입니다. */
       .catalog-section[hidden] { display: none; }
       .catalog-section.is-first-visible { margin-top: 20px; padding-top: 0; border-top: 0; }
@@ -458,9 +445,8 @@
         /* 날짜순 버튼도 모바일 배지와 같은 높이로 줄이되, 오른쪽으로 떨어진 자리와
            구분선·정렬 아이콘은 그대로 유지합니다. 줄이 바뀌어도 오른쪽 끝에 붙어
            구분선이 화면 밖으로 나가지 않습니다. */
-        .date-order-btn { gap: 4px; padding: 0 9px; }
-        .date-order-btn::before { left: -8px; }
-        .date-order-btn svg { width: 13px; height: 13px; }
+        .view-order-btn { min-height: 2rem; padding: 0 11px; font-size: 0.78rem; }
+        .view-order-switch::before { left: -8px; }
         .catalog-section { margin-top: 18px; }
         .catalog-section.is-first-visible { margin-top: 18px; }
         .catalog-section--crochet { margin-top: 20px; padding-top: 16px; }
@@ -1340,10 +1326,9 @@
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-regular" value="regular" /><label class="catalog-filter-btn" for="catalog-filter-regular">정규과정<span class="filter-count">2</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-monday" value="monday" /><label class="catalog-filter-btn" for="catalog-filter-monday">월요공방<span class="filter-count" id="monday-filter-count">14</span></label></span>
             <span class="catalog-filter-option"><input type="radio" name="catalog-filter" id="catalog-filter-meetup" value="meetup" /><label class="catalog-filter-btn" for="catalog-filter-meetup">파티/이벤트<span class="filter-count">2</span></label></span>
-            <!-- 날짜순 토글: 종류 필터와 별개로 켜고 끄는 정렬 토글이라 줄 오른쪽에 구분선과 함께
-                 떨어뜨려 보여 줍니다. 기본값은 꺼짐(종류별)이고, 켜면 메인 아이콘은 같은 날짜끼리
-                 한 줄로 모이고 일정 목록은 가까운 날짜 순으로 정렬됩니다. -->
-            <span class="catalog-filter-option"><input type="checkbox" id="date-order-toggle" aria-label="날짜순 보기" /><label class="catalog-filter-btn date-order-btn" for="date-order-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13"/><path d="M4 14l3 3 3-3"/><path d="M17 20V7"/><path d="M14 10l3-3 3 3"/></svg>날짜순</label></span>
+            <!-- 과목별/날짜별 AB 셀렉터: 기본값은 과목별이고, 날짜별을 고르면 메인 아이콘은
+                 같은 날짜끼리 한 줄로 모이고 일정 목록은 가까운 날짜 순으로 정렬됩니다. -->
+            <span class="view-order-switch" role="radiogroup" aria-label="보기 방식"><span class="view-order-option"><input type="radio" name="view-order" id="view-order-subject" value="subject" checked /><label class="view-order-btn" for="view-order-subject">과목별</label></span><span class="view-order-option"><input type="radio" name="view-order" id="view-order-date" value="date" /><label class="view-order-btn" for="view-order-date">날짜별</label></span></span>
           </div>
           <!-- 아래 동그라미 아이콘·일정 목록은 HTML 미리보기처럼 자바스크립트가
                실행되지 않는 곳에서도 일정표와 똑같이 보이도록 미리 채워 둔 것입니다.
@@ -2538,21 +2523,21 @@
          한 줄로 모이고 일정 목록은 가까운 날짜 순으로, 끄면 아이콘은 원래
          종류별 줄로, 목록은 과목별로 돌아옵니다.
          캘린더를 보고 있을 때 켜도 목록으로 돌아와 정렬 결과를 바로 보여 줍니다. */
-      var dateOrderToggle = document.getElementById("date-order-toggle");
+      var viewOrderInputs = document.querySelectorAll('input[name="view-order"]');
       function syncDateOrderToggle() {
-        dateOrderToggle.checked = dateOrder;
+        viewOrderInputs.forEach(function (input) { input.checked = (input.value === "date") === dateOrder; });
         var note = document.getElementById("list-view-note");
         if (note) note.textContent = dateOrder ? "날짜순으로 쭉 보기" : "과목별로 모아 보기";
       }
-      dateOrderToggle.addEventListener("change", function () {
-        dateOrder = dateOrderToggle.checked;
+      viewOrderInputs.forEach(function (input) { input.addEventListener("change", function () {
+        dateOrder = input.value === "date" && input.checked;
         syncDateOrderToggle();
         /* 메인 아이콘도 같은 토글을 따라 날짜별 줄로 바꾸거나 원래 줄로 되돌립니다.
            renderCatalogs는 아래에 정의돼 있지만, 누르는 시점에는 이미 준비돼 있습니다. */
         renderCatalogs();
         if (currentView !== "list") setView("list");
         else render();
-      });
+      }); });
       syncDateOrderToggle();
       /* ---------- 동그란 아이콘 (원데이클래스·정규과정·뜨개모임) ---------- */
       /* lines는 아이콘 아래에 보이는 설명입니다. 모든 아이콘에 같은 글자 크기로
