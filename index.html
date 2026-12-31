@@ -385,14 +385,14 @@
            5px까지만 뻗습니다. 3px씩 띄우면 6px가 돼 모바일 간격 6px에서
            아래 이름 글자에 닿고, 간격 2px인 날짜 미정에서는 침범합니다. */
         outline: 3px solid transparent; outline-offset: 2px;
-        transition: outline-color 0.15s, transform 0.15s;
+        transition: outline-color 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
       }
       button.catalog-item:hover .catalog-circle,
       button.catalog-item:focus-visible .catalog-circle { outline-color: var(--blue); }
       button.catalog-item:hover .catalog-circle,
       button.catalog-item:focus-visible .catalog-circle { transform: scale(1.05); }
-      button.catalog-item:active .catalog-circle { transform: scale(1.1); }
-      button.catalog-item.is-selected .catalog-circle { transform: scale(1.06); }
+      button.catalog-item.is-selected .catalog-circle { transform: scale(1.08); }
+      button.catalog-item:active .catalog-circle { transform: scale(1.12); }
       /* 눌러서 그 클래스 일정만 보고 있는 아이콘은 동그라미와 이름으로 표시합니다. */
       button.catalog-item.is-selected .catalog-circle { outline-color: var(--coral); border-color: var(--coral); }
       .catalog-item.is-selected .catalog-name { color: var(--coral); }
@@ -1299,30 +1299,39 @@
         .cal-guide-icon .catalog-circle { width: 30px; }
       }
 
-      /* 가벼운 모션: 카드가 부드럽게 나타나고, 날짜 상세는 아래에서 올라옵니다. */
+      /* 가벼운 모션: 예시 영상과 같은 순서로 움직입니다. 아이콘이 먼저
+         살짝 커지고 선택 테두리가 또렷해진 뒤, 수업 카드는 아래에서
+         부드럽게 올라오며 나타나고, 날짜 상세는 그 자리에서 펼쳐집니다. */
       @keyframes card-in {
-        from { opacity: 0; transform: translateY(10px); }
+        from { opacity: 0; transform: translateY(18px); }
         to { opacity: 1; transform: translateY(0); }
       }
       @keyframes detail-in {
-        from { opacity: 0; transform: translateY(14px); }
+        from { opacity: 0; transform: translateY(22px); }
         to { opacity: 1; transform: translateY(0); }
       }
       .catalog-card, .event, .course-card, .panel, .calendar-card {
-        animation: card-in 0.35s ease backwards;
+        animation: card-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
       }
-      .event:nth-child(2) { animation-delay: 0.03s; }
-      .event:nth-child(3) { animation-delay: 0.06s; }
-      .event:nth-child(4) { animation-delay: 0.09s; }
-      .day-detail.is-entering { animation: detail-in 0.3s ease backwards; }
-      .day-event { animation: detail-in 0.3s ease backwards; }
-      .day-event:nth-child(3) { animation-delay: 0.04s; }
-      .day-event:nth-child(4) { animation-delay: 0.08s; }
-      .day-event:nth-child(5) { animation-delay: 0.12s; }
-      .cal-cell { transition: outline-color 0.15s ease, background 0.15s ease; }
-      .cal-icon .catalog-circle { transition: transform 0.18s ease; }
-      .cal-cell.is-selected .cal-icon .catalog-circle { transform: scale(1.08); }
-      .cal-cell:active .cal-icon .catalog-circle { transform: scale(1.12); }
+      /* 아이콘을 눌러 목록으로 이동할 때는 스크롤이 도착할 즈음 카드가
+         나타나도록 조금 늦춰, 예시처럼 아이콘 다음에 카드가 보이게 합니다. */
+      #timeline.is-entering .event { animation-delay: 0.18s; }
+      .event:nth-child(2) { animation-delay: 0.05s; }
+      .event:nth-child(3) { animation-delay: 0.1s; }
+      .event:nth-child(4) { animation-delay: 0.15s; }
+      #timeline.is-entering .event:nth-child(2) { animation-delay: 0.23s; }
+      #timeline.is-entering .event:nth-child(3) { animation-delay: 0.28s; }
+      #timeline.is-entering .event:nth-child(4) { animation-delay: 0.33s; }
+      .day-detail { overflow: hidden; }
+      .day-detail.is-entering { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+      .day-event { animation: detail-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+      .day-event:nth-child(3) { animation-delay: 0.06s; }
+      .day-event:nth-child(4) { animation-delay: 0.12s; }
+      .day-event:nth-child(5) { animation-delay: 0.18s; }
+      .cal-cell { transition: outline-color 0.28s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.28s cubic-bezier(0.22, 0.61, 0.36, 1); }
+      .cal-icon .catalog-circle { transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1); }
+      .cal-cell.is-selected .cal-icon .catalog-circle { transform: scale(1.1); }
+      .cal-cell:active .cal-icon .catalog-circle { transform: scale(1.14); }
       @media print {
         body { background: #fff; }
         .toolbar, .event-actions, .cal-nav-btn, .cal-today-btn, .catalog-filters, .class-filter-clear { display: none !important; }
@@ -3082,23 +3091,30 @@
         };
         syncCatalogSelection();
         searchInput.value = "";
-        /* 정원마감 일정도 그 클래스 일정이면 함께 보이도록 다가오는 일정 기준으로 봅니다. */
-        setFilter("upcoming", true);
-        setView("list");
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.getElementById("class-filter-banner").scrollIntoView({
-          behavior: reduce ? "auto" : "smooth", block: "start"
-        });
-        /* 누른 아이콘의 날짜 일정을 일정 목록에서 잠깐 강조합니다. */
-        var key = clickedKey;
-        if (!key) return;
-        var target = null;
-        timeline.querySelectorAll("[data-event-key]").forEach(function (el) {
-          if (el.getAttribute("data-event-key") === key) target = el;
-        });
-        if (!target) return;
-        target.classList.add("is-target");
-        setTimeout(function () { target.classList.remove("is-target"); }, 2600);
+        /* 예시 영상처럼 아이콘이 커지고 선택 테두리가 또렷해지는 것을
+           먼저 보여 준 뒤에 목록으로 옮겨 가 카드가 나타나게 합니다.
+           누르자마자 스크롤하면 아이콘 전환을 볼 수 없습니다. */
+        setTimeout(function () {
+          /* 정원마감 일정도 그 클래스 일정이면 함께 보이도록 다가오는 일정 기준으로 봅니다. */
+          timeline.classList.add("is-entering");
+          setFilter("upcoming", true);
+          setView("list");
+          document.getElementById("class-filter-banner").scrollIntoView({
+            behavior: reduce ? "auto" : "smooth", block: "start"
+          });
+          setTimeout(function () { timeline.classList.remove("is-entering"); }, 1100);
+          /* 누른 아이콘의 날짜 일정을 일정 목록에서 잠깐 강조합니다. */
+          var key = clickedKey;
+          if (!key) return;
+          var target = null;
+          timeline.querySelectorAll("[data-event-key]").forEach(function (el) {
+            if (el.getAttribute("data-event-key") === key) target = el;
+          });
+          if (!target) return;
+          target.classList.add("is-target");
+          setTimeout(function () { target.classList.remove("is-target"); }, 2600);
+        }, reduce ? 0 : 280);
       }
       document.querySelectorAll(".catalog-grid").forEach(function (grid) {
         grid.addEventListener("click", handleCatalogItemClick);
@@ -3124,7 +3140,7 @@
         if (ev.title.indexOf("캐스트온") !== -1) return "캐스트온";
         return ev.title;
       }
-      function renderDayDetail() {
+      function renderDayDetail(animateDetail) {
         var dayEvents = applyFilters(CAL_EVENTS, true).filter(function (ev) {
           return ev.date === selectedDate;
         });
@@ -3173,12 +3189,23 @@
               })()
             + "</div>";
         });
+        var prevHeight = dayDetail.offsetHeight;
         dayDetail.innerHTML = html;
         dayDetail.classList.remove("is-entering");
         void dayDetail.offsetWidth;
         dayDetail.classList.add("is-entering");
+        /* 예시 영상처럼 상세가 그 자리에서 높이를 펼치며 올라옵니다.
+           높이까지 함께 움직여야 아래 내용이 갑자기 밀리지 않습니다. */
+        var reduceDetail = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (animateDetail && !reduceDetail && dayDetail.animate) {
+          var nextHeight = dayDetail.offsetHeight;
+          dayDetail.animate([
+            { height: prevHeight + "px", opacity: 0.35 },
+            { height: nextHeight + "px", opacity: 1 }
+          ], { duration: 550, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)" });
+        }
       }
-      function renderCalendar() {
+      function renderCalendar(animateDetail) {
         var y = calCursor.y, m = calCursor.m;
         calTitle.textContent = y + "년 " + (m + 1) + "월";
         calPrev.disabled = (y * 12 + m) <= (CAL_MIN.y * 12 + CAL_MIN.m);
@@ -3251,7 +3278,7 @@
           html += "</div>";
         }
         calGrid.innerHTML = html;
-        renderDayDetail();
+        renderDayDetail(animateDetail);
       }
       function moveMonth(delta) {
         var total = calCursor.y * 12 + calCursor.m + delta;
@@ -3276,9 +3303,9 @@
       /* 날짜 칸을 누르면 그날 상세가 달력 아래에 나옵니다. */
       function selectCalendarDate(cell) {
         selectedDate = cell.getAttribute("data-date");
-        renderCalendar();
-        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        dayDetail.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        /* 예시 영상처럼 화면을 스크롤로 옮기지 않고, 선택한 날짜 아래
+           상세가 그 자리에서 펼쳐지게 합니다. */
+        renderCalendar(true);
       }
       calendarView.addEventListener("click", function (e) {
         var cell = e.target.closest(".cal-cell[data-date]");
