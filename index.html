@@ -122,7 +122,7 @@
       html { scroll-behavior: smooth; }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        * { transition: none !important; }
+        * { transition: none !important; animation: none !important; }
       }
       body {
         margin: 0;
@@ -389,7 +389,10 @@
       }
       button.catalog-item:hover .catalog-circle,
       button.catalog-item:focus-visible .catalog-circle { outline-color: var(--blue); }
-      button.catalog-item:active .catalog-circle { transform: scale(0.96); }
+      button.catalog-item:hover .catalog-circle,
+      button.catalog-item:focus-visible .catalog-circle { transform: scale(1.05); }
+      button.catalog-item:active .catalog-circle { transform: scale(1.1); }
+      button.catalog-item.is-selected .catalog-circle { transform: scale(1.06); }
       /* 눌러서 그 클래스 일정만 보고 있는 아이콘은 동그라미와 이름으로 표시합니다. */
       button.catalog-item.is-selected .catalog-circle { outline-color: var(--coral); border-color: var(--coral); }
       .catalog-item.is-selected .catalog-name { color: var(--coral); }
@@ -1295,6 +1298,31 @@
         .cal-guide-list li { font-size: 0.86rem; }
         .cal-guide-icon .catalog-circle { width: 30px; }
       }
+
+      /* 가벼운 모션: 카드가 부드럽게 나타나고, 날짜 상세는 아래에서 올라옵니다. */
+      @keyframes card-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes detail-in {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .catalog-card, .event, .course-card, .panel, .calendar-card {
+        animation: card-in 0.35s ease backwards;
+      }
+      .event:nth-child(2) { animation-delay: 0.03s; }
+      .event:nth-child(3) { animation-delay: 0.06s; }
+      .event:nth-child(4) { animation-delay: 0.09s; }
+      .day-detail.is-entering { animation: detail-in 0.3s ease backwards; }
+      .day-event { animation: detail-in 0.3s ease backwards; }
+      .day-event:nth-child(3) { animation-delay: 0.04s; }
+      .day-event:nth-child(4) { animation-delay: 0.08s; }
+      .day-event:nth-child(5) { animation-delay: 0.12s; }
+      .cal-cell { transition: outline-color 0.15s ease, background 0.15s ease; }
+      .cal-icon .catalog-circle { transition: transform 0.18s ease; }
+      .cal-cell.is-selected .cal-icon .catalog-circle { transform: scale(1.08); }
+      .cal-cell:active .cal-icon .catalog-circle { transform: scale(1.12); }
       @media print {
         body { background: #fff; }
         .toolbar, .event-actions, .cal-nav-btn, .cal-today-btn, .catalog-filters, .class-filter-clear { display: none !important; }
@@ -3146,6 +3174,9 @@
             + "</div>";
         });
         dayDetail.innerHTML = html;
+        dayDetail.classList.remove("is-entering");
+        void dayDetail.offsetWidth;
+        dayDetail.classList.add("is-entering");
       }
       function renderCalendar() {
         var y = calCursor.y, m = calCursor.m;
