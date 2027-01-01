@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>코바늘 입문과정 수강생 전용 안내</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #efeaf1;
+        --soft: #f7f3f8;
+        --surface: #ffffff;
+        --ink: #2e2230;
+        --muted: #6a5c6e;
+        --line: #ddcfdc;
+        --accent: #5b3a5e;
+        --accent-ink: #ffffff;
+        --next-bg: #f3e8f4;
+        --rest-bg: #efeaf1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17121b;
+          --soft: #1e1724;
+          --surface: #251c2e;
+          --ink: #f2eaf2;
+          --muted: #bfaec2;
+          --line: #41304a;
+          --accent: #d9b8de;
+          --accent-ink: #2e2230;
+          --next-bg: #332540;
+          --rest-bg: #1e1724;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 1rem;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 28px 18px 48px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 5px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 26px 24px;
+        margin-top: 16px;
+      }
+      h2 {
+        font-family: "Gowun Batang", "IBM Plex Sans KR", serif;
+        word-break: keep-all;
+        margin: 0 0 16px;
+        font-size: 1.35rem;
+        line-height: 1.4;
+        font-weight: 700;
+      }
+      .next-class {
+        margin-top: 16px;
+        padding: 24px;
+        border-radius: 16px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        word-break: keep-all;
+      }
+      .next-class[hidden] { display: none; }
+      .next-class .label {
+        display: block;
+        font-size: 0.92rem;
+        font-weight: 700;
+        opacity: 0.82;
+        margin-bottom: 4px;
+      }
+      .next-class .when {
+        display: block;
+        font-family: "Gowun Batang", "IBM Plex Sans KR", serif;
+        font-size: 1.75rem;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+      .next-class .where {
+        display: block;
+        margin-top: 6px;
+        font-size: 0.98rem;
+        font-weight: 500;
+        opacity: 0.92;
+      }
+      .next-class .where-time,
+      .next-class .where-place { white-space: nowrap; }
+      .next-class .dday {
+        flex: 0 0 auto;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: var(--accent-ink);
+        color: var(--accent);
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .sessions { list-style: none; margin: 0; padding: 0; }
+      .sessions li {
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .sessions li:last-child { border-bottom: none; }
+      .session-head {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+      }
+      .sessions .no {
+        flex: 0 0 3.2em;
+        font-weight: 700;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .sessions .date { font-weight: 600; word-break: keep-all; }
+      .sessions .time {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 0.9rem;
+        white-space: nowrap;
+      }
+      .sessions li.is-next {
+        background: var(--next-bg);
+        border: 2px solid var(--accent);
+        padding: 16px 14px;
+        margin: 4px 0;
+      }
+      .sessions li.is-next .no { color: var(--accent); font-size: 1rem; }
+      .sessions li.is-next .date { font-size: 1.08rem; font-weight: 700; }
+      .sessions li.is-next .time { color: var(--ink); font-weight: 700; }
+      .sessions li.is-past { opacity: 0.55; }
+      .sessions li.rest {
+        background: var(--rest-bg);
+        color: var(--muted);
+      }
+      .sessions li.rest .date { font-weight: 500; }
+      .tag {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 10px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 0.78rem;
+        font-weight: 700;
+        vertical-align: 2px;
+        white-space: nowrap;
+      }
+      .supplies-btn {
+        flex: 0 0 auto;
+        margin-left: auto;
+        min-height: 36px;
+        padding: 6px 14px;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .supplies-btn:hover { background: var(--next-bg); }
+      .supplies-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .supplies-btn[aria-expanded="true"] {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .supplies-panel {
+        margin-top: 10px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--soft);
+        font-size: 0.95rem;
+        word-break: keep-all;
+      }
+      .supplies-panel[hidden] { display: none; }
+      .supplies-panel strong { font-weight: 700; }
+      .sessions li.is-next .supplies-panel { background: var(--surface); }
+      .benefit {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        word-break: keep-all;
+      }
+      .benefit h2 { margin-bottom: 6px; }
+      .benefit p { margin: 0; color: var(--muted); }
+      .benefit p strong { color: var(--ink); }
+      .benefit .rate {
+        flex: 0 0 auto;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      footer {
+        margin-top: 28px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      @media (max-width: 600px) {
+        main { padding: 20px 14px 40px; }
+        .card { padding: 20px 16px; }
+        .sessions li { padding: 12px 10px; }
+        .session-head { gap: 6px 10px; }
+        .sessions .no { flex-basis: 2.8em; }
+        .sessions .time { font-size: 0.85rem; }
+        .next-class { padding: 20px 18px; gap: 14px; }
+        .next-class .when { font-size: 1.4rem; }
+        .next-class .where { font-size: 0.92rem; line-height: 1.5; }
+        .next-class .where-sep { display: none; }
+        .next-class .where-place { display: block; }
+        .next-class .dday { padding: 8px 14px; font-size: 1.05rem; }
+        .sessions li.is-next { padding: 14px 10px; }
+        .benefit { gap: 14px; }
+        .benefit .rate { padding: 8px 14px; font-size: 1.05rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="badge">수강생 전용 안내</span>
+
+      <section class="next-class" id="nextClass" aria-live="polite" hidden>
+        <div>
+          <span class="label" id="nextLabel">다음 수업</span>
+          <span class="when" id="nextText"></span>
+          <span class="where" id="nextSub"><span class="where-time">오후 12:30–3:00</span><span class="where-sep" aria-hidden="true"> · </span><span class="where-place">연희동 묘한술책</span></span>
+        </div>
+        <span class="dday" id="nextDday"></span>
+      </section>
+
+      <section class="card">
+        <h2>회차별 날짜</h2>
+        <ol class="sessions" id="sessions">
+          <li data-date="2027-01-02" data-supplies="코바늘 모사용 5/0호">
+            <div class="session-head"><span class="no">1회차</span><span class="date">1월 2일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-1" aria-label="1회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-1" hidden><strong>준비물</strong> · 코바늘 모사용 5/0호</div>
+          </li>
+          <li data-date="2027-01-09" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">2회차</span><span class="date">1월 9일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-2" aria-label="2회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-2" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+          <li data-date="2027-01-16" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">3회차</span><span class="date">1월 16일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-3" aria-label="3회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-3" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+          <li data-date="2027-01-23" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">4회차</span><span class="date">1월 23일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-4" aria-label="4회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-4" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+          <li data-date="2027-01-30" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">5회차</span><span class="date">1월 30일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-5" aria-label="5회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-5" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+          <li class="rest">
+            <div class="session-head"><span class="no">휴강</span><span class="date">2월 6일 토요일 · 설 연휴</span><span class="time">수업 없음</span></div>
+          </li>
+          <li data-date="2027-02-13" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">6회차</span><span class="date">2월 13일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-6" aria-label="6회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-6" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+          <li data-date="2027-02-20" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">7회차</span><span class="date">2월 20일 토요일</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-7" aria-label="7회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-7" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+          <li data-date="2027-02-27" data-supplies="5/0호 코바늘, 교재, 과제편물">
+            <div class="session-head"><span class="no">8회차</span><span class="date">2월 27일 토요일 · 마지막 수업</span><span class="time">오후 12:30–3:00</span><button type="button" class="supplies-btn" aria-expanded="false" aria-controls="supplies-8" aria-label="8회차 준비물 보기">준비물 보기</button></div>
+            <div class="supplies-panel" id="supplies-8" hidden><strong>준비물</strong> · 5/0호 코바늘, 교재, 과제편물</div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card benefit">
+        <div>
+          <h2>묘한술책 할인혜택</h2>
+          <p>수강 기간 동안 묘한술책 이용 시 <strong>10% 할인 혜택</strong>을 드립니다.</p>
+        </div>
+        <span class="rate">10% 할인</span>
+      </section>
+
+      <section class="card benefit">
+        <div>
+          <h2>보강 안내</h2>
+          <p>피치 못할 사정으로 참석하지 못한 경우에는 <strong>1회에 한해 보강</strong>을 해드립니다.</p>
+        </div>
+        <span class="rate">1회 보강</span>
+      </section>
+
+      <footer>© 2027 다뜨베이더. All rights reserved.</footer>
+    </main>
+
+    <script>
+      (function () {
+        // 준비물 보기/닫기 토글
+        document.querySelectorAll(".supplies-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var panel = document.getElementById(btn.getAttribute("aria-controls"));
+            if (!panel) return;
+            var open = panel.hidden;
+            panel.hidden = !open;
+            btn.setAttribute("aria-expanded", String(open));
+            btn.textContent = open ? "준비물 닫기" : "준비물 보기";
+            var no = btn.closest("li").querySelector(".no").textContent;
+            btn.setAttribute("aria-label", no + (open ? " 준비물 닫기" : " 준비물 보기"));
+          });
+        });
+
+        // 한국 시간 기준 오늘 날짜
+        var now = new Date();
+        var kst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+        var today =
+          kst.getFullYear() + "-" +
+          String(kst.getMonth() + 1).padStart(2, "0") + "-" +
+          String(kst.getDate()).padStart(2, "0");
+
+        var items = document.querySelectorAll("#sessions li[data-date]");
+        var next = null;
+        items.forEach(function (li) {
+          var d = li.getAttribute("data-date");
+          if (d < today) {
+            li.classList.add("is-past");
+          } else if (!next) {
+            next = li;
+          }
+        });
+
+        if (next) {
+          next.classList.add("is-next");
+          var isToday = next.getAttribute("data-date") === today;
+          var tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = isToday ? "오늘" : "다음 수업";
+          next.querySelector(".date").appendChild(tag);
+
+          var no = next.querySelector(".no").textContent;
+          var dateText = next.querySelector(".date").childNodes[0].textContent.trim();
+          var diffDays = Math.round(
+            (Date.parse(next.getAttribute("data-date") + "T00:00:00Z") -
+              Date.parse(today + "T00:00:00Z")) / 86400000
+          );
+          document.getElementById("nextLabel").textContent = isToday ? "오늘 수업" : "다음 수업";
+          document.getElementById("nextText").textContent = no + " · " + dateText;
+          document.getElementById("nextDday").textContent =
+            diffDays === 0 ? "오늘" : diffDays === 1 ? "내일 · D-1" : "D-" + diffDays;
+          document.getElementById("nextClass").hidden = false;
+        }
+      })();
+    </script>
+  </body>
+</html>
