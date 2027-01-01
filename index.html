@@ -620,6 +620,7 @@
       .date-block.is-dateless { padding: 20px 6px; }
       .date-block.is-dateless .day { font-size: 1.3rem; }
       .event {
+        position: relative;
         display: grid;
         grid-template-columns: 86px minmax(0, 1fr);
         gap: 16px;
@@ -634,13 +635,39 @@
       /* 목록 보기에서 모집마감·신청마감 클래스는 살짝 회색으로 비활성처럼 보이게 합니다.
          종료·취소(is-dim)보다는 옅게 처리해 아직 다가오는 일정임은 알아볼 수 있게 합니다. */
       .event.is-closed {
-        opacity: 0.82;
-        filter: grayscale(0.65);
         background: var(--bg-soft);
         box-shadow: none;
+      }
+      /* 회색 처리는 카드 내용에만 걸어, 신청 마감 스탬프는 붉은색 그대로 보이게 합니다. */
+      .event.is-closed > .date-block,
+      .event.is-closed > .event-main {
+        opacity: 0.82;
+        filter: grayscale(0.65);
         transition: opacity 0.15s, filter 0.15s;
       }
-      .event.is-closed:hover { opacity: 0.96; filter: grayscale(0.25); }
+      .event.is-closed:hover > .date-block,
+      .event.is-closed:hover > .event-main { opacity: 0.96; filter: grayscale(0.25); }
+      /* 신청 마감 스탬프: 카드 한가운데에 비스듬히 찍은 것처럼 보여 줍니다. */
+      .closed-stamp {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 3;
+        transform: translate(-50%, -50%) rotate(-8deg);
+        padding: 0.08em 0.55em 0.14em;
+        border: 4px solid #bf1e2e;
+        outline: 2px solid #bf1e2e;
+        outline-offset: 3px;
+        border-radius: 6px;
+        background: rgba(255, 252, 252, 0.88);
+        color: #bf1e2e;
+        font-size: clamp(1.7rem, 8vw, 2.5rem);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1.25;
+        white-space: nowrap;
+        pointer-events: none;
+      }
       .event.is-closed .date-block { background: var(--muted-soft); }
       .event.is-closed .date-block .mon { color: var(--ink-soft); }
       .event.is-closed .date-block .dday { background: var(--badge-done-bg); color: var(--badge-done-ink); }
@@ -945,12 +972,13 @@
       .day-event.is-dim { background: var(--done-bg-soft); opacity: 0.62; filter: grayscale(0.7); }
       /* 정원마감·신청마감 카드는 캘린더 상세에서도 목록 보기처럼 살짝 옅고 회색으로
          보이게 합니다. 종료·취소(is-dim)보다는 옅게 해 글자는 읽을 수 있게 둡니다. */
-      .day-event.is-closed {
+      .day-event { position: relative; }
+      .day-event.is-closed > *:not(.closed-stamp) {
         opacity: 0.82;
         filter: grayscale(0.65);
         transition: opacity 0.15s, filter 0.15s;
       }
-      .day-event.is-closed:hover { opacity: 0.96; filter: grayscale(0.25); }
+      .day-event.is-closed:hover > *:not(.closed-stamp) { opacity: 0.96; filter: grayscale(0.25); }
       .day-event.is-dim h4, .day-event.is-dim .when { color: var(--done-ink); }
       .day-event h4 { margin: 4px 0; font-size: 1.02rem; line-height: 1.4; word-break: keep-all; }
       /* 캘린더 상세 카드의 시간은 제목보다 작고 덜 굵게, 옅은 색으로 보여
@@ -1744,6 +1772,12 @@
       function effectiveStatusLabel(ev) {
         return isApplyClosed(ev) ? "신청마감" : ev.statusLabel;
       }
+      /* 신청 마감일이 지난 카드에는 한가운데에 ‘신청 마감’ 스탬프를 찍어 보여 줍니다.
+         상태 배지가 이미 신청마감을 알리므로 스탬프는 화면 표시 전용입니다. */
+      function closedStampHtml(ev) {
+        return isApplyClosed(ev)
+          ? '<span class="closed-stamp" aria-hidden="true">신청 마감</span>' : "";
+      }
       /* 상태 배지 문구에 ‘잔여’가 들어 있을 때만 붉은 잔여석 배지로 표시합니다.
          신청마감으로 바뀐 배지나 ‘모집 중’·‘정원 N명’·‘정원마감’ 배지는 기존 색을 유지합니다. */
       function seatBadgeClass(label) {
@@ -2352,7 +2386,7 @@
                   + eventLinkBtn(ev);
                 return actions ? '<div class="event-actions">' + actions + "</div>" : "";
               })()
-            + "</div></article>";
+            + "</div>" + closedStampHtml(ev) + "</article>";
         });
         timeline.innerHTML = html;
         updateClassFilterBanner();
@@ -3106,7 +3140,7 @@
                   + eventLinkBtn(ev);
                 return actions ? '<div class="event-actions">' + actions + "</div>" : "";
               })()
-            + "</div>";
+            + closedStampHtml(ev) + "</div>";
         });
         dayDetail.innerHTML = html;
         dayDetail.classList.remove("is-entering");
