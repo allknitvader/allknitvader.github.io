@@ -69,7 +69,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:26px}
     <h2>수강 안내</h2>
     <p><span class="pill">10% 할인</span>수강 기간 동안 묘한술책 이용 시 10% 할인 혜택을 드립니다.</p>
     <p><span class="pill">1회 보강</span>피치 못할 사정으로 참석하지 못한 경우에는 1회에 한해 보강을 해드립니다.</p>
-    <p>준비물은 개인 바늘 및 도구를 지참해 주세요. 실은 제공됩니다.</p>
+    <p>공통 준비물은 교재와 3–4mm 대바늘입니다. 실은 제공됩니다.</p>
   </section>
 
   <section class="card links" aria-label="교재 자료">
@@ -81,18 +81,17 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:26px}
   <footer>© 2027 다뜨베이더. All rights reserved.</footer>
 </main>
 <script>
+const COMMON_SUPPLIES="교재, 3–4mm 대바늘";
 const SESSIONS=[
- {n:1,date:"2027-01-03",label:"1월 3일 일요일"},
- {n:2,date:"2027-01-10",label:"1월 10일 일요일"},
- {n:3,date:"2027-01-17",label:"1월 17일 일요일"},
- {n:4,date:"2027-01-24",label:"1월 24일 일요일"},
- {n:5,date:"2027-01-31",label:"1월 31일 일요일"},
- {n:6,date:"2027-02-14",label:"2월 14일 일요일"},
- {n:7,date:"2027-02-21",label:"2월 21일 일요일"},
- {n:8,date:"2027-02-28",label:"2월 28일 일요일"}
+ {n:1,date:"2027-01-03",label:"1월 3일 일요일",extra:""},
+ {n:2,date:"2027-01-10",label:"1월 10일 일요일",extra:"수정용 코바늘, 과제 편물 스와치"},
+ {n:3,date:"2027-01-17",label:"1월 17일 일요일",extra:"줄자, 돗바늘, 과제 편물"},
+ {n:4,date:"2027-01-24",label:"1월 24일 일요일",extra:"과제 편물"},
+ {n:5,date:"2027-01-31",label:"1월 31일 일요일",extra:"과제 편물"},
+ {n:6,date:"2027-02-14",label:"2월 14일 일요일",extra:"꽈배기바늘"},
+ {n:7,date:"2027-02-21",label:"2월 21일 일요일",extra:"과제편물"},
+ {n:8,date:"2027-02-28",label:"2월 28일 일요일",extra:"과제편물"}
 ];
-const SUPPLIES_FIRST="개인 바늘 및 도구 지참 · 실 제공";
-const SUPPLIES_LATER="개인 바늘 및 도구, 교재, 과제편물 지참 · 실 제공";
 function kstToday(){
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const v={};parts.forEach(p=>v[p.type]=p.value);
@@ -105,7 +104,7 @@ SESSIONS.forEach(s=>{
   const li=document.createElement("li");
   if(next&&s.n===next.n)li.className="is-next";
   else if(s.date<today)li.className="is-past";
-  li.innerHTML='<div class="row"><span class="no">'+s.n+'회차</span><span class="date">'+s.label+'</span><button type="button" aria-expanded="false">준비물 보기</button></div><div class="supplies">준비물 · '+(s.n===1?SUPPLIES_FIRST:SUPPLIES_LATER)+'</div>';
+  li.innerHTML='<div class="row"><span class="no">'+s.n+'회차</span><span class="date">'+s.label+'</span><button type="button" aria-expanded="false">준비물 보기</button></div><div class="supplies">준비물 · '+COMMON_SUPPLIES+(s.extra?', '+s.extra:'')+' · 실 제공</div>';
   const btn=li.querySelector("button"),box=li.querySelector(".supplies");
   btn.addEventListener("click",()=>{
     const open=box.classList.toggle("open");
