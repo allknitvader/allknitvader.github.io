@@ -1748,6 +1748,7 @@
         return new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1);
       }
       function isApplyClosed(ev) {
+        if (ev.applyClosed) return true;
         if (ev.dateless || ev.noDeadline) return false;
         if (ev.status !== "open" && ev.status !== "recruit") return false;
         var now = window.__kstNow();
@@ -2003,7 +2004,7 @@
           note: "『MARUN CROCHET의 코바늘 꽃 모티브 소품』으로 여는 코바늘 입문 클래스. 출판사의 정식허가를 받은 클래스입니다. 매주 토요일 오후 12:30–3:00, 설 연휴 2월 6일은 휴강하고 2월 27일에 마칩니다." },
         { date: "2027-01-03", start: "12:30", end: "15:00", cat: "regular", kind: "정규과정 · 8회",
           title: "2027 다뜨베이더 뜨개정규과정 4기 개강", status: "recruit", statusLabel: "모집 중 · 잔여 1석",
-          courseStart: "2027-01-03", hideDeadlineNote: true, applyUrl: APPLY_URL, applyLabel: "대바늘 정규과정 신청하기",
+          courseStart: "2027-01-03", applyClosed: true, hideDeadlineNote: true, applyUrl: APPLY_URL, applyLabel: "대바늘 정규과정 신청하기",
           detailHref: "#regular-course-guide",
           note: "니팅베이직 대바늘 입문 클래스. 매주 일요일 오후 12:30–3:00, 구정연휴 2월 7일은 휴강하고 2월 28일에 마칩니다. 자세한 내용은 아래 정규과정 안내를 봐 주세요." },
         /* 2027년 1월 4일 월요공방: 1교시 낮 12:00–오후 2:30, 2교시 오후 3:00–5:30. 캐스트온 마스터클래스는 날짜 미정입니다.
@@ -2083,7 +2084,7 @@
           title: "2027 다뜨베이더 뜨개정규과정 4기 " + (i + 1) + "회차" + (i === 0 ? " (개강)" : ""),
           short: "대바늘 " + (i + 1) + "회차",
           status: "recruit", statusLabel: "모집 중 · 잔여 1석",
-          courseStart: "2027-01-03", hideDeadlineNote: true, applyUrl: APPLY_URL, applyLabel: "대바늘 정규과정 신청하기",
+          courseStart: "2027-01-03", applyClosed: true, hideDeadlineNote: true, applyUrl: APPLY_URL, applyLabel: "대바늘 정규과정 신청하기",
           note: "니팅베이직 대바늘 입문 클래스 · 개인 바늘 및 도구 지참, 실 제공"
         });
       });
@@ -3384,8 +3385,8 @@
       }
 
       /* 정규과정 신청 버튼도 개강 하루 전이 지나면 마감 상태로 바꿉니다. */
-      function updateOneCourseApplyState(ids, courseStart, noteOpen, noteClosed, seatText) {
-        var closed = isApplyClosed({ cat: "regular", date: courseStart, courseStart: courseStart, status: "recruit" });
+      function updateOneCourseApplyState(ids, courseStart, noteOpen, noteClosed, seatText, applyClosed) {
+        var closed = isApplyClosed({ cat: "regular", date: courseStart, courseStart: courseStart, status: "recruit", applyClosed: !!applyClosed });
         var ongoing = isCourseOngoing({ cat: "regular", date: courseStart, courseStart: courseStart, status: "recruit" });
         var d = applyDeadline({ courseStart: courseStart });
         var deadlineDay = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
@@ -3400,7 +3401,7 @@
           : (closed
             ? deadlineDay + "에 마감되었습니다"
             : seatText + " · " + deadlineDay + " 마감");
-        if (note) note.textContent = closed ? noteClosed : noteOpen;
+        if (note) note.textContent = ongoing ? noteClosed : (closed ? noteClosed.replace("진행중", "신청마감") : noteOpen);
       }
       function updateCourseApplyState() {
         updateOneCourseApplyState(
@@ -3408,7 +3409,7 @@
           "2027-01-03",
           "주목할 니팅클래스 · 니팅베이직 대바늘 입문 클래스 · 수강생 모집 중",
           "주목할 니팅클래스 · 니팅베이직 대바늘 입문 클래스 · 진행중",
-          "잔여 1석");
+          "잔여 1석", true);
         updateOneCourseApplyState(
           { btn: "crochet-apply-btn", info: "crochet-apply-info", deadline: "crochet-apply-deadline", note: "crochet-recruit-note" },
           "2027-01-02",
