@@ -69,7 +69,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:26px}
     <h2>수강 안내</h2>
     <p><span class="pill">10% 할인</span>수강 기간 동안 묘한술책 이용 시 10% 할인 혜택을 드립니다.</p>
     <p><span class="pill">1회 보강</span>피치 못할 사정으로 참석하지 못한 경우에는 1회에 한해 보강을 해드립니다.</p>
-    <p>공통 준비물은 3–4mm 대바늘입니다. 교재는 2회차부터 가져와 주세요.</p>
+    <p>공통 준비물은 3–4mm 대바늘, 필기도구입니다. 교재는 2회차부터 가져와 주세요.</p>
   </section>
 
   <section class="card links" aria-label="교재 자료">
@@ -81,7 +81,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:26px}
   <footer>© 2027 다뜨베이더. All rights reserved.</footer>
 </main>
 <script>
-const COMMON_SUPPLIES="교재, 3–4mm 대바늘";
+const COMMON_SUPPLIES="교재, 3–4mm 대바늘, 필기도구";
 const SESSIONS=[
  {n:1,date:"2027-01-03",label:"1월 3일 일요일",extra:""},
  {n:2,date:"2027-01-10",label:"1월 10일 일요일",extra:"수정용 코바늘, 과제 편물 스와치"},
@@ -104,7 +104,7 @@ SESSIONS.forEach(s=>{
   const li=document.createElement("li");
   if(next&&s.n===next.n)li.className="is-next";
   else if(s.date<today)li.className="is-past";
-  const supplies=s.n===1?"3–4mm 대바늘":COMMON_SUPPLIES;
+  const supplies=s.n===1?"3–4mm 대바늘, 필기도구":COMMON_SUPPLIES;
   li.innerHTML='<div class="row"><span class="no">'+s.n+'회차</span><span class="date">'+s.label+'</span><button type="button" aria-expanded="false">준비물 보기</button></div><div class="supplies">준비물 · '+supplies+(s.extra?', '+s.extra:'')+'</div>';
   const btn=li.querySelector("button"),box=li.querySelector(".supplies");
   btn.addEventListener("click",()=>{
