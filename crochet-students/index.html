@@ -165,6 +165,25 @@
       .sessions li.is-next .date { font-size: 1.08rem; font-weight: 700; }
       .sessions li.is-next .time { color: var(--ink); font-weight: 700; }
       .sessions li.is-past { opacity: 0.55; }
+      .sessions li.is-ended {
+        opacity: 0.45;
+        filter: grayscale(0.6);
+        background: var(--rest-bg);
+      }
+      .sessions li.is-ended .date,
+      .sessions li.is-ended .no { color: var(--muted); }
+      .tag.tag-ended {
+        background: var(--muted);
+        color: var(--surface);
+      }
+      .supplies-btn:disabled {
+        border-color: var(--line);
+        background: var(--rest-bg);
+        color: var(--muted);
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+      .supplies-btn:disabled:hover { background: var(--rest-bg); }
       .sessions li.rest {
         background: var(--rest-bg);
         color: var(--muted);
@@ -366,12 +385,26 @@
           String(kst.getMonth() + 1).padStart(2, "0") + "-" +
           String(kst.getDate()).padStart(2, "0");
 
+        // 각 회차 종료 시각(한국 시간 오후 3:00)이 지나면 자동 비활성화
         var items = document.querySelectorAll("#sessions li[data-date]");
         var next = null;
         items.forEach(function (li) {
           var d = li.getAttribute("data-date");
-          if (d < today) {
-            li.classList.add("is-past");
+          var end = new Date(d + "T15:00:00+09:00");
+          if (now >= end) {
+            li.classList.add("is-ended");
+            li.setAttribute("aria-disabled", "true");
+            var endTag = document.createElement("span");
+            endTag.className = "tag tag-ended";
+            endTag.textContent = "종료";
+            li.querySelector(".date").appendChild(endTag);
+            var btn = li.querySelector(".supplies-btn");
+            if (btn) {
+              btn.disabled = true;
+              btn.setAttribute("aria-disabled", "true");
+            }
+            var panel = li.querySelector(".supplies-panel");
+            if (panel) panel.hidden = true;
           } else if (!next) {
             next = li;
           }
