@@ -81,7 +81,8 @@ const SESSIONS=[
  {n:7,date:"2027-02-21",label:"2월 21일 일요일"},
  {n:8,date:"2027-02-28",label:"2월 28일 일요일"}
 ];
-const SUPPLIES="개인 바늘 및 도구 지참 · 실 제공";
+const SUPPLIES_FIRST="개인 바늘 및 도구 지참 · 실 제공";
+const SUPPLIES_LATER="개인 바늘 및 도구, 교재, 과제편물 지참 · 실 제공";
 function kstToday(){
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const v={};parts.forEach(p=>v[p.type]=p.value);
@@ -94,7 +95,7 @@ SESSIONS.forEach(s=>{
   const li=document.createElement("li");
   if(next&&s.n===next.n)li.className="is-next";
   else if(s.date<today)li.className="is-past";
-  li.innerHTML='<div class="row"><span class="no">'+s.n+'회차</span><span class="date">'+s.label+'</span><button type="button" aria-expanded="false">준비물 보기</button></div><div class="supplies">준비물 · '+SUPPLIES+'</div>';
+  li.innerHTML='<div class="row"><span class="no">'+s.n+'회차</span><span class="date">'+s.label+'</span><button type="button" aria-expanded="false">준비물 보기</button></div><div class="supplies">준비물 · '+(s.n===1?SUPPLIES_FIRST:SUPPLIES_LATER)+'</div>';
   const btn=li.querySelector("button"),box=li.querySelector(".supplies");
   btn.addEventListener("click",()=>{
     const open=box.classList.toggle("open");
